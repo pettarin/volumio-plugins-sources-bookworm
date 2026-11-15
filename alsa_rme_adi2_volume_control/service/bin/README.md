@@ -23,10 +23,10 @@ file amd64/alsa-rme-adi2-volume-control
 amd64/alsa-rme-adi2-volume-control: ELF 64-bit LSB pie executable, x86-64, version 1 (SYSV), dynamically linked, interpreter /lib64/ld-linux-x86-64.so.2, BuildID[sha1]=375558154773b328a9b811f5220f148e74295f26, for GNU/Linux 3.2.0, not stripped
 
 sha256sum armhf/alsa-rme-adi2-volume-control
-ba819aec56619d7ad040400deccdcef60b30a10baca87e9273206472ac7433cc  armhf/alsa-rme-adi2-volume-control
+e3d2e63b7339d74422f14addc709e611975e5a34d618a58d0b6cb19c81b39fb8  armhf/alsa-rme-adi2-volume-control
 
 file armhf/alsa-rme-adi2-volume-control
-armhf/alsa-rme-adi2-volume-control: ELF 32-bit LSB executable, ARM, EABI5 version 1 (SYSV), dynamically linked, interpreter /lib/ld-linux-armhf.so.3, BuildID[sha1]=8c11271c3527041f365c48144de8017f330d9ad7, for GNU/Linux 3.2.0, not stripped
+armhf/alsa-rme-adi2-volume-control: ELF 32-bit LSB executable, ARM, EABI5 version 1 (SYSV), dynamically linked, interpreter /lib/ld-linux-armhf.so.3, BuildID[sha1]=91635aeeb861ab51a81e04e4f62c30046c88a746, for GNU/Linux 3.2.0, not stripped
 ```
 
 The binary files have been compiled by the author on suitable machines,
@@ -37,5 +37,5 @@ from the following release:
 
 ```bash
 alsa-rme-adi2-volume-control --version
-alsa-rme-adi2-volume-control 1.0.0 (build 2026-11-05)
+alsa-rme-adi2-volume-control 1.0.1 (build 2026-11-15)
 ```
