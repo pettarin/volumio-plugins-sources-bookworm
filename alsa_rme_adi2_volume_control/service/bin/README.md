@@ -17,10 +17,10 @@ tree .
 └── README.md
 
 sha256sum amd64/alsa-rme-adi2-volume-control
-d0647a572dd6b236fdad092f4d8e3132bbe2740b3aa0f818d2a5668f9f51b568  amd64/alsa-rme-adi2-volume-control
+d1306cd542c32e1d77f5a45c737ada912f69558fba6d8c4066dce52ce0401ca2  amd64/alsa-rme-adi2-volume-control
 
 file amd64/alsa-rme-adi2-volume-control
-amd64/alsa-rme-adi2-volume-control: ELF 64-bit LSB pie executable, x86-64, version 1 (SYSV), dynamically linked, interpreter /lib64/ld-linux-x86-64.so.2, BuildID[sha1]=375558154773b328a9b811f5220f148e74295f26, for GNU/Linux 3.2.0, not stripped
+amd64/alsa-rme-adi2-volume-control: ELF 64-bit LSB pie executable, x86-64, version 1 (SYSV), dynamically linked, interpreter /lib64/ld-linux-x86-64.so.2, BuildID[sha1]=66f95f8c06b385b1ac9d4ef52ed1b683cbbb084f, for GNU/Linux 3.2.0, not stripped
 
 sha256sum armhf/alsa-rme-adi2-volume-control
 e3d2e63b7339d74422f14addc709e611975e5a34d618a58d0b6cb19c81b39fb8  armhf/alsa-rme-adi2-volume-control
