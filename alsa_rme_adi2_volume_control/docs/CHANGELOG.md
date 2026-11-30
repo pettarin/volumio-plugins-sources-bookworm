@@ -9,6 +9,15 @@ All notable changes to this project will be documented in this file.
 > [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 
+## [1.1.0] - 2026-11-30
+
+Version of `alsa-rme-adi2-volume-control` service: [v1.1.0](https://github.com/pettarin/alsa-rme-adi2-volume-control/releases/tag/v1.1.0)
+
+### Changed
+
+- Integrated v1.1.0 of `alsa-rme-adi2-volume-control`
+
+
 ## [1.0.2] - 2026-11-18
 
 Version of `alsa-rme-adi2-volume-control` service: [v1.0.2](https://github.com/pettarin/alsa-rme-adi2-volume-control/releases/tag/v1.0.2)
