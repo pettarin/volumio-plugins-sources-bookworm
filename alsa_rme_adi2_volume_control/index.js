@@ -124,7 +124,7 @@ alsaRmeAdi2VolumeControl.prototype.quote = function(s) {
     return '"' + s + '"';
 };
 
-alsaRmeAdi2VolumeControl.prototype.quote_boolean = function(key, defaultValue) {
+alsaRmeAdi2VolumeControl.prototype.quoteBoolean = function(key, defaultValue) {
     var self = this;
 
     if (self.config.get(key, defaultValue)) {
@@ -166,10 +166,10 @@ alsaRmeAdi2VolumeControl.prototype.editServiceFile = function(readFilePath, writ
         l.push('--no-lock-card');
     }
 
-    l.push('--bound-device-volume',          self.quote_boolean('bound_device_volume',          true));
-    l.push('--enforce-alsa-volume',          self.quote_boolean('enforce_alsa_volume',          true));
-    l.push('--initialize-state-from-device', self.quote_boolean('initialize_state_from_device', true));
-    l.push('--synchronize-state',            self.quote_boolean('synchronize_state',            true));
+    l.push('--bound-device-volume',          self.quoteBoolean('bound_device_volume',          true));
+    l.push('--enforce-alsa-volume',          self.quoteBoolean('enforce_alsa_volume',          true));
+    l.push('--initialize-state-from-device', self.quoteBoolean('initialize_state_from_device', true));
+    l.push('--synchronize-state',            self.quoteBoolean('synchronize_state',            true));
 
     if (self.config.get('line12_active')) {
         l.push('--line12-min-db', self.quote(self.config.get('line12_min_db', '-60.0')));
