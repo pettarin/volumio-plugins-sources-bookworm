@@ -124,7 +124,7 @@ alsaRmeAdi2VolumeControl.prototype.quote = function(s) {
     return '"' + s + '"';
 }
 
-alsaRmeAdi2VolumeControl.prototype.boolean_to_string = function(key, default_value) {
+alsaRmeAdi2VolumeControl.prototype.quote_boolean = function(key, default_value) {
     if (self.config.get(key, default_value)) {
         return self.quote('1');
     }
@@ -397,7 +397,7 @@ alsaRmeAdi2VolumeControl.prototype.getUIConfig = function() {
             uiconf.sections[1].content[1].value.value = v;
             uiconf.sections[1].content[1].value.label = v;
 
-            v = self.config.get('lock_card', false);
+            v = self.config.get('lock_card', true);
             uiconf.sections[1].content[2].value = v;
 
             v = self.config.get('verbose_log', false);
@@ -408,16 +408,16 @@ alsaRmeAdi2VolumeControl.prototype.getUIConfig = function() {
             //   content[1] == initialize state from device
             //   content[2] == bound device volume
             //   content[3] == enforce alsa volume
-            v = self.config.get('lock_card', false);
+            v = self.config.get('synchronize_state', true);
             uiconf.sections[2].content[0].value = v;
 
-            v = self.config.get('verbose_log', false);
+            v = self.config.get('initialize_state_from_device', true);
             uiconf.sections[2].content[1].value = v;
 
-            v = self.config.get('lock_card', false);
+            v = self.config.get('bound_device_volume', true);
             uiconf.sections[2].content[2].value = v;
 
-            v = self.config.get('verbose_log', false);
+            v = self.config.get('enforce_alsa_volume', true);
             uiconf.sections[2].content[3].value = v;
 
             // sections[3] == line12
