@@ -196,7 +196,8 @@ in this order: `ADI-2/4 Pro`, `ADI-2 Pro`, `ADI-2 DAC`.
 
 The "Lock ALSA card" switch
 controls whether the background service locks the selected ALSA card,
-disallowing multiple instances of the service to run concurrently.
+disallowing multiple instances of the service to run concurrently (`true`),
+or not (`false`).
 Regular users should leave this control enabled (`true`).
 
 The "Verbose log" switch
@@ -215,18 +216,18 @@ This will also cause a restart of the background service.
 
 This section contains four controls:
 
-- Synchroniza state (default: `true`);
+- Synchronize state (default: `true`);
 - Initialize state from device (default: `true`);
 - Bound RME ADI-2 device volume (default: `true`); and
 - Enforce volume correspondence (default: `true`).
 
 The "Synchronize state" switch enables (`true`) or disables (`false`)
-the synchronization of state in the RME ADI-2 device->ALSA:
+the synchronization of state in the RME ADI-2 device->ALSA direction:
 if enabled, muting/unmuting or changing the volume
 of a controlled output on the RME ADI-2 device
-(using the volume knob or the IR remote) will cause
+using the volume knob or the IR remote will cause
 the corresponding ALSA control to be updated.
-Note that the ALSA->RME ADI-2 device direction is always enabled.
+Note that the opposite direction ALSA->RME ADI-2 device is always enabled.
 
 The "Initialize state from device" switch
 controls whether the initial state (mute/unmute, volume) of the ALSA controls
@@ -311,9 +312,16 @@ and they can be set to different values, independently for each output.
 > This will be apparent when navigating away and then back
 > to the plugin settings page.
 
-The initial (logical ALSA) volume is set on the output
+When the "Initialize state from device" switch is set to `true`,
+the initial (logical ALSA) volume is read from the RME ADI-2 device,
+and it might be outside the range defined by "Minimum volume (dB)" and
+"Maximum volume (dB)".
+In such case the ALSA volume will be `0` (if below) or `100` (if above).
+
+When the "Initialize state from device" switch is set to `false`,
+the initial (logical ALSA) volume is set on the output
 when the background service starts (or restarts),
-for example when the Volumio host boots up.
+for example when the Volumio host boots up,
 This ensures the RME ADI-2 device never plays
 at a dangerous volume, outside the range controlled by
 "Minimum volume (dB)" and "Maximum volume (dB)".
