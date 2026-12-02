@@ -21,7 +21,7 @@ function alsaRmeAdi2VolumeControl(context) {
     this.sudo_mv = '/usr/bin/sudo /bin/mv';
     this.sudo_rm = '/usr/bin/sudo /bin/rm';
     this.sudo_systemctl = '/usr/bin/sudo /bin/systemctl';
-}
+};
 
 alsaRmeAdi2VolumeControl.prototype.onVolumioStart = function() {
     var self = this;
@@ -29,7 +29,7 @@ alsaRmeAdi2VolumeControl.prototype.onVolumioStart = function() {
     this.config = new (require('v-conf'))();
     this.config.loadFile(configFile);
     return libQ.resolve();
-}
+};
 
 alsaRmeAdi2VolumeControl.prototype.onStart = function() {
     var self = this;
@@ -75,7 +75,7 @@ alsaRmeAdi2VolumeControl.prototype.startOrStopService = function() {
     } else {
         self.stopService();
     }
-}
+};
 
 alsaRmeAdi2VolumeControl.prototype.editServiceConfigurationAndRestart = function() {
     var self = this;
@@ -118,18 +118,20 @@ alsaRmeAdi2VolumeControl.prototype.editServiceConfigurationAndRestart = function
     );
 
     return defer.promise;
-}
+};
 
 alsaRmeAdi2VolumeControl.prototype.quote = function(s) {
     return '"' + s + '"';
-}
+};
 
-alsaRmeAdi2VolumeControl.prototype.quote_boolean = function(key, default_value) {
-    if (self.config.get(key, default_value)) {
+alsaRmeAdi2VolumeControl.prototype.quote_boolean = function(key, defaultValue) {
+    var self = this;
+
+    if (self.config.get(key, defaultValue)) {
         return self.quote('1');
     }
     return self.quote('0');
-}
+};
 
 alsaRmeAdi2VolumeControl.prototype.editServiceFile = function(readFilePath, writeFilePath) {
     var self = this;
@@ -160,6 +162,7 @@ alsaRmeAdi2VolumeControl.prototype.editServiceFile = function(readFilePath, writ
         l.push('--verbose');
     }
 
+    /*
     if (!self.config.get('lock_card')) {
         l.push('--no-lock-card');
     }
@@ -168,6 +171,7 @@ alsaRmeAdi2VolumeControl.prototype.editServiceFile = function(readFilePath, writ
     l.push('--enforce-alsa-volume',          self.quote_boolean("enforce_alsa_volume",          true));
     l.push('--initialize-state-from-device', self.quote_boolean("initialize_state_from_device", true));
     l.push('--synchronize-state',            self.quote_boolean("synchronize_state",            true));
+    */
 
     if (self.config.get('line12_active')) {
         l.push('--line12-min-db', self.quote(self.config.get('line12_min_db', '-60.0')));
@@ -208,7 +212,7 @@ alsaRmeAdi2VolumeControl.prototype.editServiceFile = function(readFilePath, writ
         fs.writeFileSync(writeFilePath, new_data);
         self.logger.info('File ' + writeFilePath + ' written successfully');
     });
-}
+};
 
 alsaRmeAdi2VolumeControl.prototype.startService = function() {
     var self = this;
@@ -282,7 +286,7 @@ alsaRmeAdi2VolumeControl.prototype.applyServiceActive = function(data) {
 
     // start and stop
     self.startOrStopService();
-}
+};
 
 alsaRmeAdi2VolumeControl.prototype.applyServiceSettingsGeneral = function(data) {
     var self = this;
@@ -296,7 +300,7 @@ alsaRmeAdi2VolumeControl.prototype.applyServiceSettingsGeneral = function(data) 
     // modify the service configuration and
     // restart the service so that changes can take effect
     self.editServiceConfigurationAndRestart();
-}
+};
 
 alsaRmeAdi2VolumeControl.prototype.applyServiceSettingsStateSynchronization = function(data) {
     var self = this;
@@ -310,7 +314,7 @@ alsaRmeAdi2VolumeControl.prototype.applyServiceSettingsStateSynchronization = fu
     // modify the service configuration and
     // restart the service so that changes can take effect
     self.editServiceConfigurationAndRestart();
-}
+};
 
 alsaRmeAdi2VolumeControl.prototype.applyServiceSettingsOutput = function(data, trigger, other) {
     var self = this;
@@ -348,17 +352,17 @@ alsaRmeAdi2VolumeControl.prototype.applyServiceSettingsOutput = function(data, t
     // modify the service configuration and
     // restart the service so that changes can take effect
     self.editServiceConfigurationAndRestart();
-}
+};
 
 alsaRmeAdi2VolumeControl.prototype.applyServiceSettingsLine12 = function(data) {
     var self = this;
     self.applyServiceSettingsOutput(data, 'line12', 'phones34');
-}
+};
 
 alsaRmeAdi2VolumeControl.prototype.applyServiceSettingsPhones34 = function(data) {
     var self = this;
     self.applyServiceSettingsOutput(data, 'phones34', 'line12');
-}
+};
 
 
 // Configuration Methods -----------------------------------------------------------------------------
@@ -474,7 +478,7 @@ alsaRmeAdi2VolumeControl.prototype.getUIConfig = function() {
 
 alsaRmeAdi2VolumeControl.prototype.getConfigurationFiles = function() {
     return ['config.json'];
-}
+};
 
 alsaRmeAdi2VolumeControl.prototype.logConfiguration = function() {
     var self = this;
@@ -498,7 +502,7 @@ alsaRmeAdi2VolumeControl.prototype.logConfiguration = function() {
     self.logger.info('  service_active:               ' + self.config.get('service_active',               'missing'));
     self.logger.info('  synchronize_state:            ' + self.config.get('synchronize_state',            'missing'));
     self.logger.info('  verbose_log:                  ' + self.config.get('verbose_log',                  'missing'));
-}
+};
 
 alsaRmeAdi2VolumeControl.prototype.setUIConfig = function(data) {
     var self = this;
