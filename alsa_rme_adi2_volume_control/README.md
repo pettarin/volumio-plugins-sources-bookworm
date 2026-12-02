@@ -67,23 +67,6 @@ and the same MIDI interface for setting mute/volume parameters.
 > [Tested Hardware/Software Configurations](https://github.com/pettarin/alsa-rme-adi2-volume-control/blob/main/docs/TESTED_CONFIGURATIONS.md)
 > document for details.
 
-### Limitations
-
-In the current version of the service
-(and hence in this Volumio plugin)
-the synchronization of the state is one-way only:
-from ALSA to the physical RME ADI-2 device.
-If the user changes the mute or volume state on the RME ADI-2 device
-(e.g., using the volume knob or the IR remote),
-the ALSA controls will not be updated accordingly.
-
-As a consequence, it is not possible to implement
-a feature that reads the value of the mute and volume state
-of the RME ADI-2 device, and sets the corresponding initial values
-of the ALSA controls when the background service starts.
-
-This is a known limitation which will be addressed in a future release.
-
 ### Translations
 
 - [English](i18n/strings_en.json) by `pettarin`
