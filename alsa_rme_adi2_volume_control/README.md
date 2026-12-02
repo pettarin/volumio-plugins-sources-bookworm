@@ -263,6 +263,11 @@ and the value in dB corresponding to the latter is fed back to the device,
 (only if it is different than the value set by the user).
 If this control is disabled, no change is fed back to the device.
 
+After changing the value of one or more of the controls in this section
+the button "Apply" must be clicked
+for the changes to take effect.
+This will also cause a restart of the background service.
+
 ### Line Output 1/2 And Phones Output 3/4
 
 ![Plugin Settings Line Output 1/2](imgs/plugin_settings_line12.png)
