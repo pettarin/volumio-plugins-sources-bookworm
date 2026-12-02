@@ -44,6 +44,7 @@
                 "data": [
                     "device_name",
                     "card_number",
+                    "lock_card",
                     "verbose_log"
                 ]
             },
@@ -88,11 +89,68 @@
                     }
                 },
                 {
+                    "id": "lock_card",
+                    "element": "switch",
+                    "doc": "TRANSLATE.ARAVC_SWITCH_DOC_LOCK_CARD",
+                    "label": "TRANSLATE.ARAVC_SWITCH_LABEL_LOCK_CARD",
+                    "value": true
+                },
+                {
                     "id": "verbose_log",
                     "element": "switch",
                     "doc": "TRANSLATE.ARAVC_SWITCH_DOC_VERBOSE_LOG",
                     "label": "TRANSLATE.ARAVC_SWITCH_LABEL_VERBOSE_LOG",
                     "value": false
+                }
+            ]
+        },
+        {
+            "id": "section_state_synchronization",
+            "element": "section",
+            "label": "TRANSLATE.ARAVC_SECTION_LABEL_STATE_SYNCHRONIZATION",
+            "icon": "fa-gear",
+            "onSave": {
+                "type": "controller",
+                "endpoint": "system_hardware/alsa_rme_adi2_volume_control",
+                "method": "applyServiceSettingsStateSynchronization"
+            },
+            "saveButton": {
+                "label": "TRANSLATE.ARAVC_APPLY",
+                "data": [
+                    "synchronize_state",
+                    "initialize_state_from_device",
+                    "bound_device_volume",
+                    "enforce_alsa_volume"
+                ]
+            },
+            "content": [
+                {
+                    "id": "synchronize_state",
+                    "element": "switch",
+                    "doc": "TRANSLATE.ARAVC_SWITCH_DOC_SYNCHRONIZE_STATE",
+                    "label": "TRANSLATE.ARAVC_SWITCH_LABEL_SYNCHRONIZE_STATE",
+                    "value": true
+                },
+                {
+                    "id": "initialize_state_from_device",
+                    "element": "switch",
+                    "doc": "TRANSLATE.ARAVC_SWITCH_DOC_INITIALIZE_STATE_FROM_DEVICE",
+                    "label": "TRANSLATE.ARAVC_SWITCH_LABEL_INITIALIZE_STATE_FROM_DEVICE",
+                    "value": true
+                },
+                {
+                    "id": "bound_device_volume",
+                    "element": "switch",
+                    "doc": "TRANSLATE.ARAVC_SWITCH_DOC_BOUND_DEVICE_VOLUME",
+                    "label": "TRANSLATE.ARAVC_SWITCH_LABEL_BOUND_DEVICE_VOLUME",
+                    "value": true
+                },
+                {
+                    "id": "enforce_alsa_volume",
+                    "element": "switch",
+                    "doc": "TRANSLATE.ARAVC_SWITCH_DOC_ENFORCE_ALSA_VOLUME",
+                    "label": "TRANSLATE.ARAVC_SWITCH_LABEL_ENFORCE_ALSA_VOLUME",
+                    "value": true
                 }
             ]
         },
@@ -255,8 +313,8 @@
                         { "value": "6.0",   "label": "6.0"   }
                     ],
                     "value": {
-                        "value": "-60.0",
-                        "label": "-60.0"
+                        "value": "-90.0",
+                        "label": "-90.0"
                     },
                     "visibleIf": {
                         "field": "phones34_active",
@@ -283,8 +341,8 @@
                         { "value": "6.0",   "label": "6.0"   }
                     ],
                     "value": {
-                        "value": "-10.0",
-                        "label": "-10.0"
+                        "value": "-40.0",
+                        "label": "-40.0"
                     },
                     "visibleIf": {
                         "field": "phones34_active",

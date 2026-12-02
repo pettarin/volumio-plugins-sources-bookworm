@@ -124,6 +124,13 @@ alsaRmeAdi2VolumeControl.prototype.quote = function(s) {
     return '"' + s + '"';
 }
 
+alsaRmeAdi2VolumeControl.prototype.boolean_to_string = function(key, default_value) {
+    if (self.config.get(key, default_value)) {
+        return self.quote('1');
+    }
+    return self.quote('0');
+}
+
 alsaRmeAdi2VolumeControl.prototype.editServiceFile = function(readFilePath, writeFilePath) {
     var self = this;
 
@@ -153,6 +160,15 @@ alsaRmeAdi2VolumeControl.prototype.editServiceFile = function(readFilePath, writ
         l.push('--verbose');
     }
 
+    if (!self.config.get('lock_card')) {
+        l.push('--no-lock-card');
+    }
+
+    l.push('--bound-device-volume',          self.quote_boolean("bound_device_volume",          true));
+    l.push('--enforce-alsa-volume',          self.quote_boolean("enforce_alsa_volume",          true));
+    l.push('--initialize-state-from-device', self.quote_boolean("initialize_state_from_device", true));
+    l.push('--synchronize-state',            self.quote_boolean("synchronize_state",            true));
+
     if (self.config.get('line12_active')) {
         l.push('--line12-min-db', self.quote(self.config.get('line12_min_db', '-60.0')));
         l.push('--line12-max-db', self.quote(self.config.get('line12_max_db', '-10.0')));
@@ -164,8 +180,8 @@ alsaRmeAdi2VolumeControl.prototype.editServiceFile = function(readFilePath, writ
     }
 
     if (self.config.get('phones34_active')) {
-        l.push('--phones34-min-db', self.quote(self.config.get('phones34_min_db', '-60.0')));
-        l.push('--phones34-max-db', self.quote(self.config.get('phones34_max_db', '-10.0')));
+        l.push('--phones34-min-db', self.quote(self.config.get('phones34_min_db', '-90.0')));
+        l.push('--phones34-max-db', self.quote(self.config.get('phones34_max_db', '-40.0')));
         l.push('--phones34-switch', self.quote('1'));
         l.push('--phones34-volume', self.quote(self.config.get('phones34_volume', '50')));
 
@@ -273,7 +289,22 @@ alsaRmeAdi2VolumeControl.prototype.applyServiceSettingsGeneral = function(data) 
 
     self.config.set('device_name', data['device_name'].value);  // select
     self.config.set('card_number', data['card_number'].value);  // select
+    self.config.set('lock_card',   data['lock_card']);          // boolean
     self.config.set('verbose_log', data['verbose_log']);        // boolean
+    self.config.save();
+
+    // modify the service configuration and
+    // restart the service so that changes can take effect
+    self.editServiceConfigurationAndRestart();
+}
+
+alsaRmeAdi2VolumeControl.prototype.applyServiceSettingsStateSynchronization = function(data) {
+    var self = this;
+
+    self.config.set('synchronize_state',            data['synchronize_state']);             // boolean
+    self.config.set('initialize_state_from_device', data['initialize_state_from_device']);  // boolean
+    self.config.set('bound_device_volume',          data['bound_device_volume']);           // boolean
+    self.config.set('enforce_alsa_volume',          data['enforce_alsa_volume']);           // boolean
     self.config.save();
 
     // modify the service configuration and
@@ -356,7 +387,8 @@ alsaRmeAdi2VolumeControl.prototype.getUIConfig = function() {
             // sections[1] == general
             //   content[0] == device name
             //   content[1] == card number
-            //   content[2] == verbose log
+            //   content[2] == lock card
+            //   content[3] == verbose log
             v = self.config.get('device_name', 'autodetect');
             uiconf.sections[1].content[0].value.value = v;
             uiconf.sections[1].content[0].value.label = v;
@@ -365,48 +397,68 @@ alsaRmeAdi2VolumeControl.prototype.getUIConfig = function() {
             uiconf.sections[1].content[1].value.value = v;
             uiconf.sections[1].content[1].value.label = v;
 
-            v = self.config.get('verbose_log', false);
+            v = self.config.get('lock_card', false);
             uiconf.sections[1].content[2].value = v;
 
-            // sections[2] == line12
+            v = self.config.get('verbose_log', false);
+            uiconf.sections[1].content[3].value = v;
+
+            // sections[2] == state synchronization
+            //   content[0] == synchronize state
+            //   content[1] == initialize state from device
+            //   content[2] == bound device volume
+            //   content[3] == enforce alsa volume
+            v = self.config.get('lock_card', false);
+            uiconf.sections[2].content[0].value = v;
+
+            v = self.config.get('verbose_log', false);
+            uiconf.sections[2].content[1].value = v;
+
+            v = self.config.get('lock_card', false);
+            uiconf.sections[2].content[2].value = v;
+
+            v = self.config.get('verbose_log', false);
+            uiconf.sections[2].content[3].value = v;
+
+            // sections[3] == line12
             //   content[0] == line12 active
             //   content[1] == line12 min db
             //   content[2] == line12 max db
-            //   content31] == line12 volume
+            //   content[3] == line12 volume
             v = self.config.get('line12_active', true);
-            uiconf.sections[2].content[0].value = v;
-
-            v = self.config.get('line12_min_db', '-60.0');
-            uiconf.sections[2].content[1].value.value = v;
-            uiconf.sections[2].content[1].value.label = v;
-
-            v = self.config.get('line12_max_db', '-10.0');
-            uiconf.sections[2].content[2].value.value = v;
-            uiconf.sections[2].content[2].value.label = v;
-
-            v = self.config.get('line12_volume', '50');
-            uiconf.sections[2].content[3].value.value = v;
-            uiconf.sections[2].content[3].value.label = v;
-
-            // sections[3] == phones34
-            //   content[0] == phones34 active
-            //   content[1] == phones34 min db
-            //   content[2] == phones34 max db
-            //   content31] == phones34 volume
-            v = self.config.get('phones34_active', true);
             uiconf.sections[3].content[0].value = v;
 
-            v = self.config.get('phones34_min_db', '-60.0');
+            v = self.config.get('line12_min_db', '-60.0');
             uiconf.sections[3].content[1].value.value = v;
             uiconf.sections[3].content[1].value.label = v;
 
-            v = self.config.get('phones34_max_db', '-10.0');
+            v = self.config.get('line12_max_db', '-10.0');
             uiconf.sections[3].content[2].value.value = v;
             uiconf.sections[3].content[2].value.label = v;
 
-            v = self.config.get('phones34_volume', '50');
+            v = self.config.get('line12_volume', '50');
             uiconf.sections[3].content[3].value.value = v;
             uiconf.sections[3].content[3].value.label = v;
+
+            // sections[4] == phones34
+            //   content[0] == phones34 active
+            //   content[1] == phones34 min db
+            //   content[2] == phones34 max db
+            //   content[3] == phones34 volume
+            v = self.config.get('phones34_active', true);
+            uiconf.sections[4].content[0].value = v;
+
+            v = self.config.get('phones34_min_db', '-90.0');
+            uiconf.sections[4].content[1].value.value = v;
+            uiconf.sections[4].content[1].value.label = v;
+
+            v = self.config.get('phones34_max_db', '-40.0');
+            uiconf.sections[4].content[2].value.value = v;
+            uiconf.sections[4].content[2].value.label = v;
+
+            v = self.config.get('phones34_volume', '50');
+            uiconf.sections[4].content[3].value.value = v;
+            uiconf.sections[4].content[3].value.label = v;
 
             // done
             defer.resolve(uiconf);
@@ -428,18 +480,24 @@ alsaRmeAdi2VolumeControl.prototype.logConfiguration = function() {
     var self = this;
 
     self.logger.info('Configuration');
-    self.logger.info('  card_number:     ' + self.config.get('card_number',     'missing'));
-    self.logger.info('  device_name:     ' + self.config.get('device_name',     'missing'));
-    self.logger.info('  line12_active:   ' + self.config.get('line12_active',   'missing'));
-    self.logger.info('  line12_max_db:   ' + self.config.get('line12_max_db',   'missing'));
-    self.logger.info('  line12_min_db:   ' + self.config.get('line12_min_db',   'missing'));
-    self.logger.info('  line12_volume:   ' + self.config.get('line12_volume',   'missing'));
-    self.logger.info('  phones34_active: ' + self.config.get('phones34_active', 'missing'));
-    self.logger.info('  phones34_max_db: ' + self.config.get('phones34_max_db', 'missing'));
-    self.logger.info('  phones34_min_db: ' + self.config.get('phones34_min_db', 'missing'));
-    self.logger.info('  phones34_volume: ' + self.config.get('phones34_volume', 'missing'));
-    self.logger.info('  service_active:  ' + self.config.get('service_active',  'missing'));
-    self.logger.info('  verbose_log:     ' + self.config.get('verbose_log',     'missing'));
+    self.logger.info('  add_db_metadata:              ' + self.config.get('add_db_metadata',              'missing'));
+    self.logger.info('  bound_device_volume:          ' + self.config.get('bound_device_volume',          'missing'));
+    self.logger.info('  card_number:                  ' + self.config.get('card_number',                  'missing'));
+    self.logger.info('  device_name:                  ' + self.config.get('device_name',                  'missing'));
+    self.logger.info('  enforce_alsa_volume:          ' + self.config.get('enforce_alsa_volume',          'missing'));
+    self.logger.info('  initialize_state_from_device: ' + self.config.get('initialize_state_from_device', 'missing'));
+    self.logger.info('  line12_active:                ' + self.config.get('line12_active',                'missing'));
+    self.logger.info('  line12_max_db:                ' + self.config.get('line12_max_db',                'missing'));
+    self.logger.info('  line12_min_db:                ' + self.config.get('line12_min_db',                'missing'));
+    self.logger.info('  line12_volume:                ' + self.config.get('line12_volume',                'missing'));
+    self.logger.info('  lock_card:                    ' + self.config.get('lock_card',                    'missing'));
+    self.logger.info('  phones34_active:              ' + self.config.get('phones34_active',              'missing'));
+    self.logger.info('  phones34_max_db:              ' + self.config.get('phones34_max_db',              'missing'));
+    self.logger.info('  phones34_min_db:              ' + self.config.get('phones34_min_db',              'missing'));
+    self.logger.info('  phones34_volume:              ' + self.config.get('phones34_volume',              'missing'));
+    self.logger.info('  service_active:               ' + self.config.get('service_active',               'missing'));
+    self.logger.info('  synchronize_state:            ' + self.config.get('synchronize_state',            'missing'));
+    self.logger.info('  verbose_log:                  ' + self.config.get('verbose_log',                  'missing'));
 }
 
 alsaRmeAdi2VolumeControl.prototype.setUIConfig = function(data) {

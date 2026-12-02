@@ -213,8 +213,8 @@ and they apply to the "Line Output 1/2" and "Phones Output 3/4"
 outputs of the RME ADI-2 device, respectively:
 
 - Control (default: `true`);
-- Minimum volume (dB, default: `-60.0`);
-- Maximum volume (dB, default: `-10.0`); and
+- Minimum volume (dB, default: `-60.0` (line) or `-90.0` (phones));
+- Maximum volume (dB, default: `-10.0` (line) or `-40.0` (phones)); and
 - Initial volume (in `[0, 100]`, default: `50`).
 
 The "Control" switch determines whether
@@ -327,8 +327,8 @@ info:   line12_max_db:   -10.0
 info:   line12_min_db:   -60.0
 info:   line12_volume:   60
 info:   phones34_active: true
-info:   phones34_max_db: -10.0
-info:   phones34_min_db: -60.0
+info:   phones34_max_db: -40.0
+info:   phones34_min_db: -90.0
 info:   phones34_volume: 50
 info:   service_active:  true
 info:   verbose_log:     false
