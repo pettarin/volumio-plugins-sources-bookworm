@@ -11,6 +11,8 @@ Type=simple
 ExecStart=/usr/local/bin/alsa-rme-adi2-volume-control
 Restart=on-failure
 RestartSec=5
+# 159 == "Another instance is already running on the ALSA card"
+RestartPreventExitStatus=159
 
 # Security hardening
 NoNewPrivileges=yes
