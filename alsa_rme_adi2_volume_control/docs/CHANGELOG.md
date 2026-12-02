@@ -15,7 +15,8 @@ Version of `alsa-rme-adi2-volume-control` service: [v2.0.0](https://github.com/p
 
 ### Added
 
-- TODO
+- Switch "Lock ALSA Card" in the "General" section of the plugin configuration
+- Section "ALSA<->RME ADI-2 Device State Synchronization" section in the plugin configuration
 
 ### Changed
 

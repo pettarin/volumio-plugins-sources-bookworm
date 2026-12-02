@@ -128,7 +128,7 @@ The Plugin Settings page for this plugin is divided into four sections.
 
 ### Background Service
 
-![Plugin Settings Background Service](imgs/plugin_settings_background_service_and_general.png)
+![Plugin Settings Background Service](imgs/plugin_settings_background_service.png)
 
 This section contains only one control:
 
@@ -151,12 +151,13 @@ for the change to take effect.
 
 ### General
 
-![Plugin Settings General](imgs/plugin_settings_background_service_and_general.png)
+![Plugin Settings General](imgs/plugin_settings_general.png)
 
-This section contains three controls:
+This section contains four controls:
 
 - RME ADI-2 device (default: `autodetect`);
-- ALSA card number (default: `autodetect`); and
+- ALSA card number (default: `autodetect`);
+- Lock ALSA card (default: `true`); and
 - Verbose log (default: `false`).
 
 The first two dropdown boxes "RME ADI-2 device" and "ALSA card number"
@@ -193,6 +194,11 @@ in this order: `ADI-2/4 Pro`, `ADI-2 Pro`, `ADI-2 DAC`.
 > which tells that an RME ADI-2/4 Pro SE is connected
 > as ALSA card number `5`.
 
+The "Lock ALSA card" switch
+controls whether the background service locks the selected ALSA card,
+disallowing multiple instances of the service to run concurrently.
+Regular users should leave this control enabled (`true`).
+
 The "Verbose log" switch
 controls the level of the log messages the background service emits:
 `info` (`false`) or `debug` (`true`).
@@ -202,6 +208,59 @@ After changing the value of one or more of the controls in this section
 the button "Apply" must be clicked
 for the changes to take effect.
 This will also cause a restart of the background service.
+
+### ALSA<->RME ADI-2 Device State Synchronization
+
+![Plugin Settings State Synchronization](imgs/plugin_settings_state_synchronization.png)
+
+This section contains four controls:
+
+- Synchroniza state (default: `true`);
+- Initialize state from device (default: `true`);
+- Bound RME ADI-2 device volume (default: `true`); and
+- Enforce volume correspondence (default: `true`).
+
+The "Synchronize state" switch enables (`true`) or disables (`false`)
+the synchronization of state in the RME ADI-2 device->ALSA:
+if enabled, muting/unmuting or changing the volume
+of a controlled output on the RME ADI-2 device
+(using the volume knob or the IR remote) will cause
+the corresponding ALSA control to be updated.
+Note that the ALSA->RME ADI-2 device direction is always enabled.
+
+The "Initialize state from device" switch
+controls whether the initial state (mute/unmute, volume) of the ALSA controls
+is read from the RME ADI-2 device (`true`) or
+the fixed values defined
+in the Line Output 1/2 or Phones Output 3/4 sections
+are used instead (`false`).
+
+The "Bound RME ADI-2 device volume" switch
+controls whether the volume of the RME ADI-2 device
+is bound to the minimum and maximum levels (in dB) defined
+in the Line Output 1/2 or Phones Output 3/4 sections (`true`)
+or not (`false`).
+When this control is enabled, attempting to set a volume
+below the minimum or above the maximum using
+the volume knob on the device or its IR remote
+will result in the minimum or maximum being forced.
+When this control is disabled, the user can set a volume
+below the minimum or above the maximum using
+the volume knob on the device or its IR remote,
+but the ALSA volume will be shown as `0` or `100`, respectively.
+
+The "Enforce volume correspondence" switch
+controls whether volume changes caused by the RME ADI-2 device
+volume knob or IR remote will be aligned with the closest
+ALSA volume level (`true`) or not (`false`).
+This control is relevant if the allowed volume range (in dB)
+does not map perfectly with the `[0, 100]` ALSA range,
+thus possibly causing some rounding to the nearest 0.1 dB.
+If this control is enabled, a volume change on the device
+causes the ALSA volume control to be updated,
+and the value in dB corresponding to the latter is fed back to the device,
+(only if it is different than the value set by the user).
+If this control is disabled, no change is fed back to the device.
 
 ### Line Output 1/2 And Phones Output 3/4
 
@@ -320,18 +379,24 @@ info: Loading plugin "alsa_rme_adi2_volume_control"...
 info: Applying required configuration parameters for plugin alsa_rme_adi2_volume_control
 info: PLUGIN START: alsa_rme_adi2_volume_control
 info: Configuration
-info:   card_number:     autodetect
-info:   device_name:     autodetect
-info:   line12_active:   true
-info:   line12_max_db:   -10.0
-info:   line12_min_db:   -60.0
-info:   line12_volume:   60
-info:   phones34_active: true
-info:   phones34_max_db: -40.0
-info:   phones34_min_db: -90.0
-info:   phones34_volume: 50
-info:   service_active:  true
-info:   verbose_log:     false
+info:   add_db_metadata:              false
+info:   bound_device_volume:          true
+info:   card_number:                  autodetect
+info:   device_name:                  autodetect
+info:   enforce_alsa_volume:          true
+info:   initialize_state_from_device: true
+info:   line12_active:                true
+info:   line12_max_db:                -10.0
+info:   line12_min_db:                -60.0
+info:   line12_volume:                50
+info:   lock_card:                    true
+info:   phones34_active:              true
+info:   phones34_max_db:              -40.0
+info:   phones34_min_db:              -90.0
+info:   phones34_volume:              50
+info:   service_active:               true
+info:   synchronize_state:            true
+info:   verbose_log:                  false
 info: Enabling and starting service ...
 info: Enabling and starting service ... done
 info: Done.
@@ -350,13 +415,15 @@ info: ALSA RME ADI-2 Volume Control: service started
 [INFO] Using device ID '0x73'
 [INFO] Using ALSA card '5'
 [INFO] Using MIDI device 'hw:5,0,0'
+[INFO] Reading the initial state from the device
+[INFO] GET volume 54 == -33.0 dB on line12
+[INFO] GET mute off on line12
+[INFO] GET volume 50 == -65.0 dB on phones34
+[INFO] GET mute off on phones34
 [INFO] Start control loop for device ID '0x73' on MIDI device 'hw:5,0,0' of ALSA card number '5'
-[INFO] SET mute off on line12
-[INFO] SET volume 60 == -30.0 dB on line12
-[INFO] SET mute off on phones34
-[INFO] SET volume 50 == -35.0 dB on phones34
 [INFO] Monitoring ALSA user-defined control elements 'Line Output 1/2 Playback Volume' and 'Line Output 1/2 Playback Switch' for changes
 [INFO] Monitoring ALSA user-defined control elements 'Phones Output 3/4 Playback Volume' and 'Phones Output 3/4 Playback Switch' for changes
+[INFO] Monitoring the device for mute and volume changes
 ```
 
 Every time you change the mute or volume state of Volumio,
