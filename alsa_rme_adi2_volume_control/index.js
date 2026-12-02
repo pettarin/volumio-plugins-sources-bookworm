@@ -158,20 +158,18 @@ alsaRmeAdi2VolumeControl.prototype.editServiceFile = function(readFilePath, writ
         l.push('--card-number', self.quote(self.config.get('card_number', 'autodetect')));
     }
 
-    if (self.config.get('verbose_log')) {
+    if (self.config.get('verbose_log', false)) {
         l.push('--verbose');
     }
 
-    /*
-    if (!self.config.get('lock_card')) {
+    if (!(self.config.get('lock_card', true))) {
         l.push('--no-lock-card');
     }
 
-    l.push('--bound-device-volume',          self.quote_boolean("bound_device_volume",          true));
-    l.push('--enforce-alsa-volume',          self.quote_boolean("enforce_alsa_volume",          true));
-    l.push('--initialize-state-from-device', self.quote_boolean("initialize_state_from_device", true));
-    l.push('--synchronize-state',            self.quote_boolean("synchronize_state",            true));
-    */
+    l.push('--bound-device-volume',          self.quote_boolean('bound_device_volume',          true));
+    l.push('--enforce-alsa-volume',          self.quote_boolean('enforce_alsa_volume',          true));
+    l.push('--initialize-state-from-device', self.quote_boolean('initialize_state_from_device', true));
+    l.push('--synchronize-state',            self.quote_boolean('synchronize_state',            true));
 
     if (self.config.get('line12_active')) {
         l.push('--line12-min-db', self.quote(self.config.get('line12_min_db', '-60.0')));
