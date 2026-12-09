@@ -111,7 +111,7 @@ echo "[INFO] Uninstall any previous installation ... done"
 
 echo "[INFO] Install run dependencies ..."
 sudo apt update --yes
-sudo apt install --yes --quiet 2 --no-install-recommends libasound2-dev
+sudo apt install --yes --quiet 2 --no-install-recommends libasound2 libcjson1
 echo "[INFO] Install run dependencies ... done"
 
 echo "[INFO] Copy service executable file ..."
