@@ -18,6 +18,18 @@ const VConf = (() => {
 // (the -c option in its systemd unit).
 const SERVICE_CONFIG_FILE_PATH = '/tmp/rme_adi2_controller.config.json';
 
+// The switches of the settings page that show the opposite of the setting
+// they store: the settings have the names and the meaning of the options
+// of the background service ("do not lock the card"), the settings page
+// asks the positive question ("lock the card").
+// Each key is the id of a field in UIConfig.json,
+// each value is the key of its setting in config.json.
+const INVERTED_SETTING_OF_FIELD = {
+  line12_active: 'no_line12',
+  phones34_active: 'no_phones34',
+  lock_card: 'no_lock_card'
+};
+
 // Volumio creates one instance with `new` and calls the methods below.
 // Every method Volumio calls returns a kew promise (libQ): Volumio rejects
 // async functions and native Promises ("does not return adequate promise").
@@ -75,15 +87,19 @@ module.exports = class RmeAdi2Controller {
   }
 
   // Sets the value of a field of the settings page to the saved one.
-  // The id of a field is the key of its setting in config.json;
+  // The id of a field is the key of its setting in config.json,
+  // except for the switches in INVERTED_SETTING_OF_FIELD, which show
+  // the opposite of their setting;
   // a field without a saved setting keeps the value in UIConfig.json.
   fillInSavedValue(field) {
-    if (!this.config.has(field.id)) {
+    const inverted = Object.hasOwn(INVERTED_SETTING_OF_FIELD, field.id);
+    const key = inverted ? INVERTED_SETTING_OF_FIELD[field.id] : field.id;
+    if (!this.config.has(key)) {
       return;
     }
-    const saved = this.config.get(field.id);
+    const saved = this.config.get(key);
     if (field.element === 'switch') {
-      field.value = Boolean(saved);
+      field.value = inverted ? !saved : Boolean(saved);
     } else if (field.element === 'select') {
       // A select shows a { value, label } pair: the option saved,
       // or the saved value itself when no option matches it.
@@ -127,20 +143,97 @@ module.exports = class RmeAdi2Controller {
   // Apply Settings Handlers
   // //////////////////////////////////////////////////////////////////////////
 
-  saveSettings(data) {
-    // TODO this.config.set('greeting', data.greeting);
-    this.commandRouter.pushToastMessage(
-      'success',
-      this.strings.RAC_PLUGIN_NAME,
-      this.strings.RAC_SETTINGS_SAVED
-    );
-    return libQ.resolve();
-  }
+  // Each handler is the onSave method of a section of UIConfig.json,
+  // called with { <field id>: value } for the fields of that section.
 
   applyServiceActive(data) {
-    this.logger.info("DEBUG: called applyServiceActive");
-    this.logger.info("DEBUG: data: " + data);
-    return this.saveSettings(data);
+    return this.saveSettings(data, ['service_active']);
+  }
+
+  applyServiceSettingsGeneral(data) {
+    return this.saveSettings(
+      data,
+      ['device_name', 'card_number', 'lock_card', 'verbose_log']
+    );
+  }
+
+  applyServiceSettingsStateSynchronization(data) {
+    return this.saveSettings(
+      data,
+      [
+        'synchronize_state',
+        'initialize_state_from_device',
+        'bound_device_volume',
+        'enforce_alsa_volume'
+      ]
+    );
+  }
+
+  applyServiceSettingsLine12(data) {
+    return this.saveSettings(
+      data,
+      ['line12_active', 'line12_min_db', 'line12_max_db', 'line12_volume']
+    );
+  }
+
+  applyServiceSettingsPhones34(data) {
+    return this.saveSettings(
+      data,
+      [
+        'phones34_active',
+        'phones34_min_db',
+        'phones34_max_db',
+        'phones34_volume'
+      ]
+    );
+  }
+
+  // Stores the values of the given fields of the settings page,
+  // writes the configuration file of the background service again,
+  // and tells the user how it went.
+  // A field that is not in data keeps its saved value.
+  saveSettings(data, fieldIds) {
+    const defer = libQ.defer();
+    for (const fieldId of fieldIds) {
+      if (data && data[fieldId] !== undefined && data[fieldId] !== null) {
+        this.saveFieldValue(fieldId, data[fieldId]);
+      }
+    }
+    this.writeServiceConfigFile().then(
+      () => {
+        this.commandRouter.pushToastMessage(
+          'success',
+          this.strings.RAC_PLUGIN_NAME,
+          this.strings.RAC_SETTINGS_SAVED
+        );
+        defer.resolve();
+      },
+      () => {
+        // writeServiceConfigFile() has logged the error
+        this.commandRouter.pushToastMessage(
+          'error',
+          this.strings.RAC_PLUGIN_NAME,
+          this.strings.RAC_SETTINGS_NOT_APPLIED
+        );
+        defer.resolve();
+      }
+    );
+    return defer.promise;
+  }
+
+  // Stores the value of a field of the settings page: the opposite
+  // of fillInSavedValue().
+  // A switch sends true or false, a select sends its { value, label } pair.
+  saveFieldValue(fieldId, fieldValue) {
+    const inverted = Object.hasOwn(INVERTED_SETTING_OF_FIELD, fieldId);
+    const key = inverted ? INVERTED_SETTING_OF_FIELD[fieldId] : fieldId;
+    const value =
+      typeof fieldValue === 'object' ? fieldValue.value : fieldValue;
+    if (typeof value === 'boolean') {
+      this.config.set(key, inverted ? !value : value);
+    } else {
+      this.config.set(key, String(value));
+    }
   }
 
   // //////////////////////////////////////////////////////////////////////////
@@ -164,10 +257,15 @@ module.exports = class RmeAdi2Controller {
   // Each key is the long name of a command line option of the service.
   // A null value leaves the option alone, so the service uses its default.
   // An option that takes no value (no_line12, no_phones34, no_lock_card,
-  // verbose) is applied when true.
+  // no_uninstall_on_exit, verbose) is applied when true.
+  //
+  // The settings that are not in the settings page are read with
+  // their default: a configuration saved by a previous version
+  // of the plugin does not have them.
   mapPluginConfigToServiceConfig() {
     const config = this.config;
     const cardNumber = config.get('card_number');
+    const deviceId = config.get('device_id', 'autodetect');
     return {
       card: {
         card_number:
@@ -177,20 +275,21 @@ module.exports = class RmeAdi2Controller {
       },
       device: {
         device_name: config.get('device_name'),
-        device_id: null
+        device_id:
+          deviceId === 'autodetect' ? null : this.toNumberOrNull(deviceId)
       },
       midi: {
-        midi_device: 'autodetect'
+        midi_device: config.get('midi_device', 'autodetect')
       },
       alsa_controls: {
         add_db_metadata: Boolean(config.get('add_db_metadata')),
-        line12_switch: true,
+        line12_switch: Boolean(config.get('line12_switch', true)),
         line12_volume: this.toNumberOrNull(config.get('line12_volume')),
         line12_min_db: this.toNumberOrNull(config.get('line12_min_db')),
         line12_max_db: this.toNumberOrNull(config.get('line12_max_db')),
-        no_phones34: !config.get('phones34_active'),
-        no_line12: !config.get('line12_active'),
-        phones34_switch: true,
+        no_phones34: Boolean(config.get('no_phones34')),
+        no_line12: Boolean(config.get('no_line12')),
+        phones34_switch: Boolean(config.get('phones34_switch', true)),
         phones34_volume: this.toNumberOrNull(config.get('phones34_volume')),
         phones34_min_db: this.toNumberOrNull(config.get('phones34_min_db')),
         phones34_max_db: this.toNumberOrNull(config.get('phones34_max_db'))
@@ -204,10 +303,12 @@ module.exports = class RmeAdi2Controller {
         synchronize_state: Boolean(config.get('synchronize_state'))
       },
       misc: {
-        ignore_card_errors: false,
-        ignore_midi_errors: false,
-        no_lock_card: !config.get('lock_card'),
-        no_uninstall_on_exit: null,
+        ignore_card_errors: Boolean(config.get('ignore_card_errors', false)),
+        ignore_midi_errors: Boolean(config.get('ignore_midi_errors', false)),
+        no_lock_card: Boolean(config.get('no_lock_card')),
+        no_uninstall_on_exit: Boolean(
+          config.get('no_uninstall_on_exit', false)
+        ),
         verbose: Boolean(config.get('verbose_log'))
       }
     };

@@ -11,6 +11,10 @@
         "type": "string",
         "value": "autodetect"
     },
+    "device_id": {
+        "type": "string",
+        "value": "autodetect"
+    },
     "device_name": {
         "type": "string",
         "value": "autodetect"
@@ -19,43 +23,67 @@
         "type": "boolean",
         "value": true
     },
+    "ignore_card_errors": {
+        "type": "boolean",
+        "value": false
+    },
+    "ignore_midi_errors": {
+        "type": "boolean",
+        "value": false
+    },
     "initialize_state_from_device": {
         "type": "boolean",
         "value": true
     },
-    "line12_active": {
-        "type": "boolean",
-        "value": true
+    "line12_max_db": {
+        "type": "string",
+        "value": "-10.0"
     },
     "line12_min_db": {
         "type": "string",
         "value": "-60.0"
     },
-    "line12_max_db":{
-        "type": "string",
-        "value": "-10.0"
+    "line12_switch": {
+        "type": "boolean",
+        "value": true
     },
-    "line12_volume":{
+    "line12_volume": {
         "type": "string",
         "value": "50"
     },
-    "lock_card":{
-        "type": "boolean",
-        "value": true
-    },
-    "phones34_active": {
-        "type": "boolean",
-        "value": true
-    },
-    "phones34_min_db":{
+    "midi_device": {
         "type": "string",
-        "value": "-90.0"
+        "value": "autodetect"
     },
-    "phones34_max_db":{
+    "no_line12": {
+        "type": "boolean",
+        "value": false
+    },
+    "no_lock_card": {
+        "type": "boolean",
+        "value": false
+    },
+    "no_phones34": {
+        "type": "boolean",
+        "value": false
+    },
+    "no_uninstall_on_exit": {
+        "type": "boolean",
+        "value": false
+    },
+    "phones34_max_db": {
         "type": "string",
         "value": "-40.0"
     },
-    "phones34_volume":{
+    "phones34_min_db": {
+        "type": "string",
+        "value": "-90.0"
+    },
+    "phones34_switch": {
+        "type": "boolean",
+        "value": true
+    },
+    "phones34_volume": {
         "type": "string",
         "value": "50"
     },

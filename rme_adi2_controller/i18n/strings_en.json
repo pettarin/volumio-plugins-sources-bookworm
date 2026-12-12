@@ -5,6 +5,7 @@
     "RAC_CANCEL": "Cancel",
     "RAC_SAVE": "Save",
     "RAC_SETTINGS_SAVED": "Settings saved",
+    "RAC_SETTINGS_NOT_APPLIED": "Settings saved, but they could not be passed to the background service",
 
     "RAC_PAGE_LABEL_CONFIGURATION": "RME ADI-2 Controller - Configuration",
 

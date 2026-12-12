@@ -64,7 +64,7 @@ test('onStart writes the default settings to the service configuration file, in 
       ignore_card_errors: false,
       ignore_midi_errors: false,
       no_lock_card: false,
-      no_uninstall_on_exit: null,
+      no_uninstall_on_exit: false,
       verbose: false,
     },
   });
@@ -75,10 +75,10 @@ test('the service configuration file follows the saved settings', async () => {
   plugin.onVolumioStart();
   plugin.config.set('card_number', '2');
   plugin.config.set('device_name', 'ADI-2 DAC');
-  plugin.config.set('lock_card', false);
+  plugin.config.set('no_lock_card', true);
   plugin.config.set('verbose_log', true);
   plugin.config.set('synchronize_state', false);
-  plugin.config.set('line12_active', false);
+  plugin.config.set('no_line12', true);
   plugin.config.set('phones34_min_db', '-72.5');
   plugin.config.set('phones34_volume', 'not a number');
   await plugin.onStart();
@@ -104,11 +104,53 @@ test('onStart rejects and logs when the service configuration file cannot be wri
   assert.match(volumio.errors[0], /^rme_adi2_controller: /);
 });
 
+test('the service configuration file follows the settings that are not in the settings page', async () => {
+  const plugin = newPlugin(fakeVolumio());
+  plugin.onVolumioStart();
+  plugin.config.set('device_id', '0x73');
+  plugin.config.set('midi_device', 'hw:1,0,0');
+  plugin.config.set('line12_switch', false);
+  plugin.config.set('phones34_switch', false);
+  plugin.config.set('ignore_card_errors', true);
+  plugin.config.set('ignore_midi_errors', true);
+  plugin.config.set('no_uninstall_on_exit', true);
+  await plugin.onStart();
+  const serviceConfig = readServiceConfig(plugin);
+  assert.equal(serviceConfig.device.device_id, 0x73);
+  assert.equal(serviceConfig.midi.midi_device, 'hw:1,0,0');
+  assert.equal(serviceConfig.alsa_controls.line12_switch, false);
+  assert.equal(serviceConfig.alsa_controls.phones34_switch, false);
+  assert.equal(serviceConfig.misc.ignore_card_errors, true);
+  assert.equal(serviceConfig.misc.ignore_midi_errors, true);
+  assert.equal(serviceConfig.misc.no_uninstall_on_exit, true);
+});
+
+test('a configuration saved without the settings that are not in the settings page gets their defaults', async () => {
+  const plugin = newPlugin(fakeVolumio());
+  plugin.onVolumioStart();
+  for (const key of ['device_id', 'midi_device', 'line12_switch', 'phones34_switch', 'ignore_card_errors', 'ignore_midi_errors', 'no_uninstall_on_exit']) {
+    plugin.config.delete(key);
+    assert.equal(plugin.config.has(key), false, key);
+  }
+  await plugin.onStart();
+  const serviceConfig = readServiceConfig(plugin);
+  assert.equal(serviceConfig.device.device_id, null);
+  assert.equal(serviceConfig.midi.midi_device, 'autodetect');
+  assert.equal(serviceConfig.alsa_controls.line12_switch, true);
+  assert.equal(serviceConfig.alsa_controls.phones34_switch, true);
+  assert.equal(serviceConfig.misc.ignore_card_errors, false);
+  assert.equal(serviceConfig.misc.ignore_midi_errors, false);
+  assert.equal(serviceConfig.misc.no_uninstall_on_exit, false);
+});
+
 // The fields of the settings page, by id.
 const settingsPageFields = async (plugin) => {
   const uiconf = await plugin.getUIConfig();
   return Object.fromEntries(uiconf.sections.flatMap((section) => section.content).map((field) => [field.id, field]));
 };
+
+// The switches that show the opposite of the setting they store: field id, setting key.
+const invertedSettingOfField = { line12_active: 'no_line12', phones34_active: 'no_phones34', lock_card: 'no_lock_card' };
 
 test('the settings page has a field for each setting it shows, with its default value', async () => {
   const plugin = newPlugin(fakeVolumio());
@@ -116,11 +158,20 @@ test('the settings page has a field for each setting it shows, with its default 
   const fields = await settingsPageFields(plugin);
   const defaults = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'config.json'), 'utf8'));
   for (const [id, field] of Object.entries(fields)) {
-    assert.ok(id in defaults, `${id} is in config.json`);
-    const expected = field.element === 'select'
-      ? { value: defaults[id].value, label: defaults[id].value }
-      : defaults[id].value;
+    const key = invertedSettingOfField[id] ?? id;
+    assert.ok(key in defaults, `${key} is in config.json`);
+    let expected = defaults[key].value;
+    if (field.element === 'select') expected = { value: expected, label: expected };
+    if (id in invertedSettingOfField) expected = !expected;
     assert.deepEqual(field.value, expected, id);
+  }
+});
+
+test('the settings have the names of the options of the service, not of the switches that show their opposite', () => {
+  const defaults = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'config.json'), 'utf8'));
+  for (const [id, key] of Object.entries(invertedSettingOfField)) {
+    assert.equal(id in defaults, false, id);
+    assert.equal(defaults[key].value, false, key);
   }
 });
 
@@ -131,7 +182,7 @@ test('the settings page shows the saved values', async () => {
   plugin.config.set('verbose_log', true);
   plugin.config.set('device_name', 'ADI-2 DAC');
   plugin.config.set('card_number', '3');
-  plugin.config.set('phones34_active', false);
+  plugin.config.set('no_phones34', true);
   plugin.config.set('phones34_max_db', '-20.0');
   plugin.config.set('line12_volume', '55');
   const fields = await settingsPageFields(plugin);
@@ -145,7 +196,119 @@ test('the settings page shows the saved values', async () => {
   assert.deepEqual(fields.line12_volume.value, { value: '55', label: '55' });
   // untouched settings keep their defaults
   assert.equal(fields.lock_card.value, true);
+  assert.equal(fields.line12_active.value, true);
+
+  plugin.config.set('no_lock_card', true);
+  assert.equal((await settingsPageFields(plugin)).lock_card.value, false);
   assert.deepEqual(fields.line12_min_db.value, { value: '-60.0', label: '-60.0' });
+});
+
+// What the settings page sends for a select.
+const option = (value) => ({ value, label: value });
+
+// A started plugin, with its fake Volumio.
+const startedPlugin = async () => {
+  const volumio = fakeVolumio();
+  const plugin = newPlugin(volumio);
+  plugin.onVolumioStart();
+  await plugin.onStart();
+  return { plugin, volumio };
+};
+
+test('every Save button of the settings page has its handler, which returns a kew promise', async () => {
+  const { plugin } = await startedPlugin();
+  const uiconf = await plugin.getUIConfig();
+  for (const section of uiconf.sections) {
+    assert.equal(section.onSave.endpoint, 'system_hardware/rme_adi2_controller');
+    assert.equal(typeof plugin[section.onSave.method], 'function', section.onSave.method);
+    assert.ok(isKew(plugin[section.onSave.method]({})), section.onSave.method);
+  }
+});
+
+test('Save stores the fields of each section, tells the user, and the settings page shows them', async () => {
+  const { plugin, volumio } = await startedPlugin();
+  await plugin.applyServiceActive({ service_active: false });
+  await plugin.applyServiceSettingsGeneral({
+    device_name: option('ADI-2 Pro'), card_number: option('4'), lock_card: false, verbose_log: true,
+  });
+  await plugin.applyServiceSettingsStateSynchronization({
+    synchronize_state: false, initialize_state_from_device: false, bound_device_volume: false, enforce_alsa_volume: false,
+  });
+  await plugin.applyServiceSettingsLine12({
+    line12_active: false, line12_min_db: option('-50.0'), line12_max_db: option('0.0'), line12_volume: option('30'),
+  });
+  await plugin.applyServiceSettingsPhones34({
+    phones34_active: true, phones34_min_db: option('-80.0'), phones34_max_db: option('-30.0'), phones34_volume: option('20'),
+  });
+
+  assert.equal(volumio.toasts.length, 5);
+  for (const toast of volumio.toasts) {
+    assert.deepEqual(toast, { type: 'success', title: 'RME ADI-2 Controller', message: 'Settings saved' });
+  }
+
+  // stored with the names and the meaning of the options of the service
+  assert.equal(plugin.config.get('service_active'), false);
+  assert.equal(plugin.config.get('device_name'), 'ADI-2 Pro');
+  assert.equal(plugin.config.get('card_number'), '4');
+  assert.equal(plugin.config.get('no_lock_card'), true);
+  assert.equal(plugin.config.get('verbose_log'), true);
+  assert.equal(plugin.config.get('synchronize_state'), false);
+  assert.equal(plugin.config.get('no_line12'), true);
+  assert.equal(plugin.config.get('line12_min_db'), '-50.0');
+  assert.equal(plugin.config.get('no_phones34'), false);
+  assert.equal(plugin.config.get('phones34_volume'), '20');
+  for (const id of ['lock_card', 'line12_active', 'phones34_active']) assert.equal(plugin.config.has(id), false, id);
+
+  // shown again as the user set them
+  const fields = await settingsPageFields(plugin);
+  assert.equal(fields.service_active.value, false);
+  assert.deepEqual(fields.device_name.value, option('ADI-2 Pro'));
+  assert.equal(fields.lock_card.value, false);
+  assert.equal(fields.line12_active.value, false);
+  assert.deepEqual(fields.line12_max_db.value, option('0.0'));
+  assert.equal(fields.phones34_active.value, true);
+  assert.equal(fields.enforce_alsa_volume.value, false);
+});
+
+test('Save writes the service configuration file again', async () => {
+  const { plugin } = await startedPlugin();
+  await plugin.applyServiceSettingsGeneral({
+    device_name: option('ADI-2 DAC'), card_number: option('1'), lock_card: false, verbose_log: true,
+  });
+  await plugin.applyServiceSettingsPhones34({
+    phones34_active: false, phones34_min_db: option('-70.0'), phones34_max_db: option('-20.0'), phones34_volume: option('40'),
+  });
+  const serviceConfig = readServiceConfig(plugin);
+  assert.equal(serviceConfig.device.device_name, 'ADI-2 DAC');
+  assert.equal(serviceConfig.card.card_number, 1);
+  assert.equal(serviceConfig.misc.no_lock_card, true);
+  assert.equal(serviceConfig.misc.verbose, true);
+  assert.equal(serviceConfig.alsa_controls.no_phones34, true);
+  assert.equal(serviceConfig.alsa_controls.phones34_min_db, -70);
+  assert.equal(serviceConfig.alsa_controls.phones34_max_db, -20);
+  assert.equal(serviceConfig.alsa_controls.phones34_volume, 40);
+  assert.equal(serviceConfig.alsa_controls.no_line12, false);
+});
+
+test('Save stores only the fields of its own section, and keeps those it is not sent', async () => {
+  const { plugin } = await startedPlugin();
+  await plugin.applyServiceSettingsLine12({ line12_volume: option('70'), verbose_log: true, no_lock_card: true });
+  assert.equal(plugin.config.get('line12_volume'), '70');
+  assert.equal(plugin.config.get('line12_min_db'), '-60.0');
+  assert.equal(plugin.config.get('no_line12'), false);
+  assert.equal(plugin.config.get('verbose_log'), false);
+  assert.equal(plugin.config.get('no_lock_card'), false);
+});
+
+test('Save tells the user when the service configuration file cannot be written, and still stores the settings', async () => {
+  const { plugin, volumio } = await startedPlugin();
+  plugin.serviceConfigFilePath = path.join(plugin.serviceConfigFilePath, 'missing', 'file.json');
+  await plugin.applyServiceActive({ service_active: false });
+  assert.equal(plugin.config.get('service_active'), false);
+  assert.equal(volumio.toasts.length, 1);
+  assert.equal(volumio.toasts[0].type, 'error');
+  assert.ok(volumio.toasts[0].message);
+  assert.equal(volumio.errors.length, 1);
 });
 
 /*
