@@ -28,6 +28,9 @@ const SUDO_FILE_PATH = '/usr/bin/sudo';
 const SYSTEMCTL_FILE_PATH = '/bin/systemctl';
 const SYSTEMCTL_TIMEOUT_MILLISECONDS = 5000;
 
+// A placeholder at the end of config.json: not a setting.
+const DUMMY_SETTING_KEY = 'zzzzzz_dummy_last_item_ignore_me';
+
 // The switches of the settings page that show the opposite of the setting
 // they store: the settings have the names and the meaning of the options
 // of the background service ("do not lock the card"), the settings page
@@ -44,6 +47,7 @@ const INVERTED_SETTING_OF_FIELD = {
 // Every method Volumio calls returns a kew promise (libQ): Volumio rejects
 // async functions and native Promises ("does not return adequate promise").
 module.exports = class RmeAdi2Controller {
+
   constructor(context) {
     this.context = context;
     this.commandRouter = context.coreCommand;
@@ -57,99 +61,6 @@ module.exports = class RmeAdi2Controller {
   // on first start.
   getConfigurationFiles() {
     return ['config.json'];
-  }
-
-  onVolumioStart() {
-    this.config = new VConf();
-    this.config.loadFile(
-      this.commandRouter.pluginManager.getConfigurationFile(
-        this.context,
-        'config.json'
-      )
-    );
-    return libQ.resolve();
-  }
-
-  // Writes the configuration file of the background service, then starts
-  // the service when it is switched on (service_active).
-  // A service that cannot be started, as when the RME ADI-2 device is off,
-  // does not fail the plugin: the settings page stays reachable.
-  onStart() {
-    const defer = libQ.defer();
-    this.strings = this.loadStrings();
-    // Both writeServiceConfigFile() and controlService() log their errors.
-    this.writeServiceConfigFile().then(
-      () => {
-        if (!this.config.get('service_active')) {
-          defer.resolve();
-          return;
-        }
-        this.controlService('start').then(
-          () => defer.resolve(),
-          () => defer.resolve()
-        );
-      },
-      (error) => defer.reject(error)
-    );
-    return defer.promise;
-  }
-
-  // Stops the background service, whether it is switched on or not.
-  // The plugin is stopped even when the service cannot be.
-  onStop() {
-    const defer = libQ.defer();
-    // controlService() logs its errors.
-    this.controlService('stop').then(
-      () => defer.resolve(),
-      () => defer.resolve()
-    );
-    return defer.promise;
-  }
-
-  // The settings page: UIConfig.json, translated,
-  // with the saved values filled in.
-  getUIConfig() {
-    const lang = this.commandRouter.sharedVars.get('language_code');
-    return this.commandRouter
-      .i18nJson(
-          this.getFilePath(`i18n/strings_${lang}.json`),
-          this.getFilePath('i18n/strings_en.json'),
-          this.getFilePath('UIConfig.json')
-      ).then((uiconf) => {
-        for (const section of uiconf.sections) {
-          for (const field of section.content) {
-            this.fillInSavedValue(field);
-          }
-        }
-        return uiconf;
-      });
-  }
-
-  // Sets the value of a field of the settings page to the saved one.
-  // The id of a field is the key of its setting in config.json,
-  // except for the switches in INVERTED_SETTING_OF_FIELD, which show
-  // the opposite of their setting;
-  // a field without a saved setting keeps the value in UIConfig.json.
-  fillInSavedValue(field) {
-    const inverted = Object.hasOwn(INVERTED_SETTING_OF_FIELD, field.id);
-    const key = inverted ? INVERTED_SETTING_OF_FIELD[field.id] : field.id;
-    if (!this.config.has(key)) {
-      return;
-    }
-    const saved = this.config.get(key);
-    if (field.element === 'switch') {
-      field.value = inverted ? !saved : Boolean(saved);
-    } else if (field.element === 'select') {
-      // A select shows a { value, label } pair: the option saved,
-      // or the saved value itself when no option matches it.
-      const value = String(saved);
-      const option = (field.options || []).find((o) => o.value === value);
-      field.value = option
-        ? { value: option.value, label: option.label }
-        : { value, label: value };
-    } else {
-      field.value = saved;
-    }
   }
 
   // The plugin's own strings in the user's language,
@@ -179,83 +90,106 @@ module.exports = class RmeAdi2Controller {
 
 
   // //////////////////////////////////////////////////////////////////////////
-  // Apply Settings Handlers
+  // Plugin Life Cycle Handlers
   // //////////////////////////////////////////////////////////////////////////
 
-  // Each handler is the onSave method of a section of UIConfig.json,
-  // called with { <field id>: value } for the fields of that section.
+  onVolumioStart() {
+    this.config = new VConf();
+    this.config.loadFile(
+      this.commandRouter.pluginManager.getConfigurationFile(
+        this.context,
+        'config.json'
+      )
+    );
+    return libQ.resolve();
+  }
 
-  // Stores the switch and starts or stops the background service with it.
-  // Starting writes the configuration file of the service first,
-  // so that the service reads the saved settings.
-  applyServiceActive(data) {
+  // Writes the configuration file of the background service, then starts
+  // the service when it is switched on (service_active).
+  // A service that cannot be started, as when the RME ADI-2 device is off,
+  // does not fail the plugin: the settings page stays reachable.
+  onStart() {
     const defer = libQ.defer();
-    this.storeFieldValues(data, ['service_active']);
-    const active = Boolean(this.config.get('service_active'));
-    const toast = (type, key) => {
-      this.commandRouter.pushToastMessage(
-        type,
-        this.strings.RAC_PLUGIN_NAME,
-        this.strings[key]
-      );
-      defer.resolve();
-    };
-    // Both writeServiceConfigFile() and controlService() log their errors.
-    if (active) {
-      this.writeServiceConfigFile().then(
-        () => {
-          this.controlService('start').then(
-            () => toast('success', 'RAC_SERVICE_STARTED'),
-            () => toast('error', 'RAC_SERVICE_NOT_STARTED')
-          );
-        },
-        () => toast('error', 'RAC_SETTINGS_NOT_APPLIED')
-      );
-    } else {
-      this.controlService('stop').then(
-        () => toast('success', 'RAC_SERVICE_STOPPED'),
-        () => toast('error', 'RAC_SERVICE_NOT_STOPPED')
-      );
-    }
+    this.logConfiguration();
+    this.strings = this.loadStrings();
+    // Both writeServiceConfigFile() and controlBackgroundService() log their errors.
+    this.writeServiceConfigFile().then(
+      () => {
+        if (!this.config.get('service_active')) {
+          defer.resolve();
+          return;
+        }
+        this.controlBackgroundService('start').then(
+          () => defer.resolve(),
+          () => defer.resolve()
+        );
+      },
+      (error) => defer.reject(error)
+    );
     return defer.promise;
   }
 
-  applyServiceSettingsGeneral(data) {
-    return this.saveSettings(
-      data,
-      ['device_name', 'card_number', 'lock_card', 'verbose_log']
+  // Stops the background service, whether it is switched on or not.
+  // The plugin is stopped even when the service cannot be.
+  onStop() {
+    const defer = libQ.defer();
+    // controlBackgroundService() logs its errors.
+    this.controlBackgroundService('stop').then(
+      () => defer.resolve(),
+      () => defer.resolve()
     );
+    return defer.promise;
   }
 
-  applyServiceSettingsStateSynchronization(data) {
-    return this.saveSettings(
-      data,
-      [
-        'synchronize_state',
-        'initialize_state_from_device',
-        'bound_device_volume',
-        'enforce_alsa_volume'
-      ]
-    );
+
+  // //////////////////////////////////////////////////////////////////////////
+  // Plugin Settings
+  // //////////////////////////////////////////////////////////////////////////
+
+  // Sets the value of a field of the settings page to the saved one.
+  // The id of a field is the key of its setting in config.json,
+  // except for the switches in INVERTED_SETTING_OF_FIELD, which show
+  // the opposite of their setting;
+  // a field without a saved setting keeps the value in UIConfig.json.
+  fillInSavedValue(field) {
+    const inverted = Object.hasOwn(INVERTED_SETTING_OF_FIELD, field.id);
+    const key = inverted ? INVERTED_SETTING_OF_FIELD[field.id] : field.id;
+    if (!this.config.has(key)) {
+      return;
+    }
+    const saved = this.config.get(key);
+    if (field.element === 'switch') {
+      field.value = inverted ? !saved : Boolean(saved);
+    } else if (field.element === 'select') {
+      // A select shows a { value, label } pair: the option saved,
+      // or the saved value itself when no option matches it.
+      const value = String(saved);
+      const option = (field.options || []).find((o) => o.value === value);
+      field.value = option
+        ? { value: option.value, label: option.label }
+        : { value, label: value };
+    } else {
+      field.value = saved;
+    }
   }
 
-  applyServiceSettingsLine12(data) {
-    return this.saveSettings(
-      data,
-      ['line12_active', 'line12_min_db', 'line12_max_db', 'line12_volume']
-    );
-  }
-
-  applyServiceSettingsPhones34(data) {
-    return this.saveSettings(
-      data,
-      [
-        'phones34_active',
-        'phones34_min_db',
-        'phones34_max_db',
-        'phones34_volume'
-      ]
-    );
+  // The settings page: UIConfig.json, translated,
+  // with the saved values filled in.
+  getUIConfig() {
+    const lang = this.commandRouter.sharedVars.get('language_code');
+    return this.commandRouter
+      .i18nJson(
+          this.getFilePath(`i18n/strings_${lang}.json`),
+          this.getFilePath('i18n/strings_en.json'),
+          this.getFilePath('UIConfig.json')
+      ).then((uiconf) => {
+        for (const section of uiconf.sections) {
+          for (const field of section.content) {
+            this.fillInSavedValue(field);
+          }
+        }
+        return uiconf;
+      });
   }
 
   // Stores the values of the given fields of the settings page,
@@ -268,6 +202,7 @@ module.exports = class RmeAdi2Controller {
   saveSettings(data, fieldIds) {
     const defer = libQ.defer();
     this.storeFieldValues(data, fieldIds);
+    this.logConfiguration();
     const toast = (type, key) => {
       this.commandRouter.pushToastMessage(
         type,
@@ -276,14 +211,14 @@ module.exports = class RmeAdi2Controller {
       );
       defer.resolve();
     };
-    // Both writeServiceConfigFile() and controlService() log their errors.
+    // Both writeServiceConfigFile() and controlBackgroundService() log their errors.
     this.writeServiceConfigFile().then(
       () => {
         if (!this.config.get('service_active')) {
           toast('success', 'RAC_SETTINGS_SAVED');
           return;
         }
-        this.controlService('restart').then(
+        this.controlBackgroundService('restart').then(
           () => toast('success', 'RAC_SETTINGS_SAVED'),
           () => toast('error', 'RAC_SERVICE_NOT_RESTARTED')
         );
@@ -318,13 +253,107 @@ module.exports = class RmeAdi2Controller {
     }
   }
 
+
   // //////////////////////////////////////////////////////////////////////////
-  // Service Control
+  // Apply Settings Callbacks
+  // //////////////////////////////////////////////////////////////////////////
+
+  // Each handler is the onSave method of a section of UIConfig.json,
+  // called with { <field id>: value } for the fields of that section.
+
+  // Stores the switch and starts or stops the background service with it.
+  // Starting writes the configuration file of the service first,
+  // so that the service reads the saved settings.
+  applyServiceActive(data) {
+    const defer = libQ.defer();
+    this.storeFieldValues(data, ['service_active']);
+    this.logConfiguration();
+    const active = Boolean(this.config.get('service_active'));
+    const toast = (type, key) => {
+      this.commandRouter.pushToastMessage(
+        type,
+        this.strings.RAC_PLUGIN_NAME,
+        this.strings[key]
+      );
+      defer.resolve();
+    };
+    // Both writeServiceConfigFile() and controlBackgroundService()
+    // log their errors.
+    if (active) {
+      this.writeServiceConfigFile().then(
+        () => {
+          this.controlBackgroundService('start').then(
+            () => toast('success', 'RAC_SERVICE_STARTED'),
+            () => toast('error', 'RAC_SERVICE_NOT_STARTED')
+          );
+        },
+        () => toast('error', 'RAC_SETTINGS_NOT_APPLIED')
+      );
+    } else {
+      this.controlBackgroundService('stop').then(
+        () => toast('success', 'RAC_SERVICE_STOPPED'),
+        () => toast('error', 'RAC_SERVICE_NOT_STOPPED')
+      );
+    }
+    return defer.promise;
+  }
+
+  applyServiceSettingsGeneral(data) {
+    return this.saveSettings(
+      data,
+      [
+        'device_name',
+        'card_number',
+        'lock_card',
+        'verbose_log'
+      ]
+    );
+  }
+
+  applyServiceSettingsStateSynchronization(data) {
+    return this.saveSettings(
+      data,
+      [
+        'synchronize_state',
+        'initialize_state_from_device',
+        'bound_device_volume',
+        'enforce_alsa_volume'
+      ]
+    );
+  }
+
+  applyServiceSettingsLine12(data) {
+    return this.saveSettings(
+      data,
+      [
+        'line12_active',
+        'line12_min_db',
+        'line12_max_db',
+        'line12_volume'
+      ]
+    );
+  }
+
+  applyServiceSettingsPhones34(data) {
+    return this.saveSettings(
+      data,
+      [
+        'phones34_active',
+        'phones34_min_db',
+        'phones34_max_db',
+        'phones34_volume'
+      ]
+    );
+  }
+
+
+  // //////////////////////////////////////////////////////////////////////////
+  // Background Service Control
   // //////////////////////////////////////////////////////////////////////////
 
   // Runs "systemctl <action>" on the unit of the background service, as root.
   // The action is 'start', 'stop' or 'restart'.
-  controlService(action) {
+  controlBackgroundService(action) {
     const defer = libQ.defer();
     const args = ['-n', SYSTEMCTL_FILE_PATH, action, SERVICE_UNIT_NAME];
     this.logger.info(
@@ -350,6 +379,41 @@ module.exports = class RmeAdi2Controller {
       }
     );
     return defer.promise;
+  }
+
+
+  // //////////////////////////////////////////////////////////////////////////
+  // Service Configuration Log
+  // //////////////////////////////////////////////////////////////////////////
+
+  // Logs every setting of the plugin with its saved value, one per line,
+  // in alphabetical order: when the plugin starts, and each time
+  // the settings are saved.
+  // The settings are those of the config.json that ships with the plugin;
+  // one that the saved configuration does not have, as when a previous
+  // version of the plugin saved it, is logged with its default.
+  logConfiguration() {
+    let defaults = {};
+    try {
+      defaults = JSON.parse(
+        fs.readFileSync(this.getFilePath('config.json'), 'utf8')
+      );
+    } catch (error) {
+      this.logger.error(
+        `rme_adi2_controller: cannot read the default configuration: ${error.message}`
+      );
+    }
+    const keys = Object.keys(defaults)
+      .filter((key) => key !== DUMMY_SETTING_KEY)
+      .sort();
+    const width = Math.max(0, ...keys.map((key) => key.length)) + 1;
+    this.logger.info('rme_adi2_controller: Configuration');
+    for (const key of keys) {
+      const value = this.config.get(key, defaults[key].value);
+      this.logger.info(
+        `rme_adi2_controller:   ${`${key}:`.padEnd(width)} ${value}`
+      );
+    }
   }
 
   // //////////////////////////////////////////////////////////////////////////
@@ -382,17 +446,21 @@ module.exports = class RmeAdi2Controller {
     const config = this.config;
     const cardNumber = config.get('card_number');
     const deviceId = config.get('device_id', 'autodetect');
+    const cardNumberValueId = (
+      cardNumber === 'autodetect'
+      ? null
+      : this.toNumberOrNull(cardNumber)
+    );
+    const deviceIdValue = (
+      deviceId === 'autodetect' ? null : this.toNumberOrNull(deviceId)
+    );
     return {
       card: {
-        card_number:
-          cardNumber === 'autodetect'
-            ? null
-            : this.toNumberOrNull(cardNumber)
+        card_number: cardNumberValueId
       },
       device: {
         device_name: config.get('device_name'),
-        device_id:
-          deviceId === 'autodetect' ? null : this.toNumberOrNull(deviceId)
+        device_id: deviceIdValue
       },
       midi: {
         midi_device: config.get('midi_device', 'autodetect')
