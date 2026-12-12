@@ -104,7 +104,7 @@ module.exports = class RmeAdi2Controller {
   }
 
   applyServiceActive(data) {
-    this.logger.info("DEBUG: called applyServiceActive);
+    this.logger.info("DEBUG: called applyServiceActive");
     this.logger.info("DEBUG: data: " + data);
     return this.saveSettings(data);
   }
