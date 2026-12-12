@@ -9,7 +9,7 @@ const os = require('os');
 const path = require('path');
 const { fakeVolumio, isKew } = require('./volumio');
 
-const systemctl = (action) => ['/usr/bin/sudo', '-n', '/bin/systemctl', action, 'alsa-rme-adi2-volume-control.service'];
+const systemctl = (action) => ['/usr/bin/sudo', '-n', '/bin/systemctl', action, 'rme-adi2-controller.service'];
 
 // A plugin whose service configuration file is in a temporary folder,
 // not in /tmp itself.

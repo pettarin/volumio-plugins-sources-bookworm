@@ -13,4 +13,4 @@ echo ""
 ls /usr/lib/systemd/system-preset/*alsa-rme*
 
 echo ""
-systemctl status alsa-rme-adi2-volume-control.service
+systemctl status rme-adi2-controller.service

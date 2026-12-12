@@ -16,7 +16,7 @@
       "libcjson1"
     ],
     "services": [
-      "alsa-rme-adi2-volume-control.service"
+      "rme-adi2-controller.service"
     ]
   }
 }

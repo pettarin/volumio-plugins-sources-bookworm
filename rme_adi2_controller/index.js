@@ -20,7 +20,7 @@ const VConf = (() => {
 const SERVICE_CONFIG_FILE_PATH = '/tmp/rme_adi2_controller.config.json';
 
 // The systemd unit of the background service, installed by install.sh.
-const SERVICE_UNIT_NAME = 'alsa-rme-adi2-volume-control.service';
+const SERVICE_UNIT_NAME = 'rme-adi2-controller.service';
 
 // The plugin runs as the volumio user, which may run systemctl as root
 // without a password: -n makes sudo fail at once instead of asking for one.

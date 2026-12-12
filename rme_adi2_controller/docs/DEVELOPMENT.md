@@ -27,15 +27,15 @@ volumio-plugins-sources-bookworm/rme_adi2_controller
 ├── service                                             <- background service
 │   ├── bin
 │   │   ├── amd64
-│   │   │   └── alsa-rme-adi2-volume-control            <- amd64 (x86_64 64-bit) executable
+│   │   │   └── rme-adi2-controller                     <- amd64 (x86_64 64-bit) executable
 │   │   ├── armhf
-│   │   │   └── alsa-rme-adi2-volume-control            <- armhf (ARM 32-bit) executable
+│   │   │   └── rme-adi2-controller                     <- armhf (ARM 32-bit) executable
 │   │   └── README.md                                   <- README tracking the provenance of the executable binaries
 │   ├── systemd
-│   │   ├── 99-alsa-rme-adi2-volume-control.preset      <- preset file for the systemd service
-│   │   └── alsa-rme-adi2-volume-control.service        <- systemd service unit (definition) file
+│   │   ├── 99-rme-adi2-controller.preset               <- preset file for the systemd service
+│   │   └── rme-adi2-controller.service                 <- systemd service unit (definition) file
 │   └── udev
-│       └── 99-alsa-rme-adi2-volume-control.rules       <- udev rules for RME ADI-2 devices
+│       └── 99-rme-adi2-controller.rules                <- udev rules for RME ADI-2 devices
 ├── test                                                <- tests
 │   ├── plugin.test.js                                  <- tests running the plugin as Volumio does
 │   └── volumio.js                                      <- fake Volumio used by the tests

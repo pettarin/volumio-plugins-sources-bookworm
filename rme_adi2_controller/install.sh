@@ -46,21 +46,21 @@ SERVICE_DIRECTORY_PATH="$SCRIPT_DIRECTORY_PATH/service"
 SERVICE_EXECUTABLE_BIN_DIRECTORY_PATH="$SERVICE_DIRECTORY_PATH/bin"
 
 # Absolute path of the service executable file
-SERVICE_EXECUTABLE_FILE_NAME="alsa-rme-adi2-volume-control"
+SERVICE_EXECUTABLE_FILE_NAME="rme-adi2-controller"
 SERVICE_EXECUTABLE_FILE_DESTINATION_PATH="/usr/local/bin/$SERVICE_EXECUTABLE_FILE_NAME"
 
 # Absolute path of the service unit file
-SERVICE_UNIT_FILE_NAME="alsa-rme-adi2-volume-control.service"
+SERVICE_UNIT_FILE_NAME="rme-adi2-controller.service"
 SERVICE_UNIT_FILE_SOURCE_PATH="$SERVICE_DIRECTORY_PATH/systemd/$SERVICE_UNIT_FILE_NAME"
 SERVICE_UNIT_FILE_DESTINATION_PATH="/lib/systemd/system/$SERVICE_UNIT_FILE_NAME"
 
 # Absolute path of the service preset file
-SERVICE_PRESET_FILE_NAME="99-alsa-rme-adi2-volume-control.preset"
+SERVICE_PRESET_FILE_NAME="99-rme-adi2-controller.preset"
 SERVICE_PRESET_FILE_SOURCE_PATH="$SERVICE_DIRECTORY_PATH/systemd/$SERVICE_PRESET_FILE_NAME"
 SERVICE_PRESET_FILE_DESTINATION_PATH="/usr/lib/systemd/system-preset/$SERVICE_PRESET_FILE_NAME"
 
 # Absolute path of the udev rules file
-SERVICE_UDEV_RULES_FILE_NAME="99-alsa-rme-adi2-volume-control.rules"
+SERVICE_UDEV_RULES_FILE_NAME="99-rme-adi2-controller.rules"
 SERVICE_UDEV_RULES_FILE_SOURCE_PATH="$SERVICE_DIRECTORY_PATH/udev/$SERVICE_UDEV_RULES_FILE_NAME"
 SERVICE_UDEV_RULES_FILE_DESTINATION_PATH="/etc/udev/rules.d/$SERVICE_UDEV_RULES_FILE_NAME"
 
