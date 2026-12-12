@@ -155,10 +155,11 @@ test('a configuration saved without the settings that are not in the settings pa
   assert.equal(serviceConfig.misc.no_uninstall_on_exit, false);
 });
 
-// The fields of the settings page, by id.
+// The fields of the settings page that hold a setting, by id: not the buttons.
 const settingsPageFields = async (plugin) => {
   const uiconf = await plugin.getUIConfig();
-  return Object.fromEntries(uiconf.sections.flatMap((section) => section.content).map((field) => [field.id, field]));
+  return Object.fromEntries(uiconf.sections.flatMap((section) => section.content)
+    .filter((field) => field.element !== 'button').map((field) => [field.id, field]));
 };
 
 // The switches that show the opposite of the setting they store: field id, setting key.
@@ -232,7 +233,9 @@ const startedPlugin = async () => {
 test('every Save button of the settings page has its handler, which returns a kew promise', async () => {
   const { plugin } = await startedPlugin();
   const uiconf = await plugin.getUIConfig();
-  for (const section of uiconf.sections) {
+  const sections = uiconf.sections.filter((section) => section.onSave);
+  assert.equal(sections.length, 5);
+  for (const section of sections) {
     assert.equal(section.onSave.endpoint, 'system_hardware/rme_adi2_controller');
     assert.equal(typeof plugin[section.onSave.method], 'function', section.onSave.method);
     assert.ok(isKew(plugin[section.onSave.method]({})), section.onSave.method);
@@ -542,6 +545,27 @@ test('a setting that the saved configuration does not have is logged with its de
   plugin.config.delete('midi_device');
   await plugin.onStart();
   assert.ok(loggedConfigurations(volumio)[0].includes('  midi_device:                  autodetect'));
+});
+
+test('the settings page ends with a Help section of three links, each with its text in every language', async () => {
+  const plugin = newPlugin(fakeVolumio());
+  plugin.onVolumioStart();
+  const section = (await plugin.getUIConfig()).sections.at(-1);
+  assert.equal(section.id, 'section_help');
+  assert.equal(section.onSave, undefined);
+  assert.equal(section.saveButton, undefined);
+  assert.deepEqual(section.content.map((field) => [field.element, field.onClick]), [
+    ['button', { type: 'openUrl', url: 'https://github.com/volumio/volumio-plugins-sources-bookworm/tree/master/rme_adi2_controller' }],
+    ['button', { type: 'openUrl', url: 'https://community.volumio.com/t/plugin-alsa-rme-adi-2-volume-control/78093' }],
+    ['button', { type: 'openUrl', url: 'https://github.com/pettarin/alsa-rme-adi2-volume-control' }],
+  ]);
+  for (const language of ['en', 'it']) {
+    const strings = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'i18n', `strings_${language}.json`), 'utf8'));
+    for (const text of [section.label, ...section.content.flatMap((field) => [field.label, field.description, field.button_label])]) {
+      assert.match(text, /^TRANSLATE\./);
+      assert.ok(strings[text.slice('TRANSLATE.'.length)], `${text} in ${language}`);
+    }
+  }
 });
 
 /*

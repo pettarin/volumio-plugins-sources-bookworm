@@ -3,6 +3,7 @@
 
     "RAC_APPLY": "Applica",
     "RAC_CANCEL": "Annulla",
+    "RAC_OPEN": "Apri",
     "RAC_SAVE": "Salva",
     "RAC_SETTINGS_SAVED": "Impostazioni salvate",
     "RAC_SETTINGS_NOT_APPLIED": "Impostazioni salvate, ma non è stato possibile passarle al servizio in background",
@@ -57,6 +58,14 @@
     "RAC_SELECT_LABEL_PHONES34_MAX_DB": "Volume massimo (dB)",
     "RAC_SELECT_DOC_PHONES34_VOLUME": "Volume iniziale, in [0, 100].",
     "RAC_SELECT_LABEL_PHONES34_VOLUME": "Volume iniziale",
+
+    "RAC_SECTION_LABEL_HELP": "Aiuto",
+    "RAC_BUTTON_LABEL_HELP_PLUGIN_DOCUMENTATION": "Documentazione del plugin",
+    "RAC_BUTTON_DESCRIPTION_HELP_PLUGIN_DOCUMENTATION": "Come installare, configurare e usare questo plugin.",
+    "RAC_BUTTON_LABEL_HELP_PLUGIN_DISCUSSION": "Aiuto e discussione",
+    "RAC_BUTTON_DESCRIPTION_HELP_PLUGIN_DISCUSSION": "La discussione su questo plugin nel forum della Volumio Community.",
+    "RAC_BUTTON_LABEL_HELP_BACKGROUND_SERVICE": "Servizio in background",
+    "RAC_BUTTON_DESCRIPTION_HELP_BACKGROUND_SERVICE": "Il progetto del servizio in background che controlla il dispositivo RME ADI-2.",
 
     "RAC_ZZZZZZ_DUMMY_LAST_ITEM_IGNORE_ME": ""
 }

@@ -377,6 +377,47 @@
                     }
                 }
             ]
+        },
+        {
+            "id": "section_help",
+            "element": "section",
+            "label": "TRANSLATE.RAC_SECTION_LABEL_HELP",
+            "icon": "fa-question-circle",
+            "content": [
+                {
+                    "id": "help_plugin_documentation",
+                    "element": "button",
+                    "label": "TRANSLATE.RAC_BUTTON_LABEL_HELP_PLUGIN_DOCUMENTATION",
+                    "description": "TRANSLATE.RAC_BUTTON_DESCRIPTION_HELP_PLUGIN_DOCUMENTATION",
+                    "button_label": "TRANSLATE.RAC_OPEN",
+                    "onClick": {
+                        "type": "openUrl",
+                        "url": "https://github.com/volumio/volumio-plugins-sources-bookworm/tree/master/rme_adi2_controller"
+                    }
+                },
+                {
+                    "id": "help_plugin_discussion",
+                    "element": "button",
+                    "label": "TRANSLATE.RAC_BUTTON_LABEL_HELP_PLUGIN_DISCUSSION",
+                    "description": "TRANSLATE.RAC_BUTTON_DESCRIPTION_HELP_PLUGIN_DISCUSSION",
+                    "button_label": "TRANSLATE.RAC_OPEN",
+                    "onClick": {
+                        "type": "openUrl",
+                        "url": "https://community.volumio.com/t/plugin-alsa-rme-adi-2-volume-control/78093"
+                    }
+                },
+                {
+                    "id": "help_background_service",
+                    "element": "button",
+                    "label": "TRANSLATE.RAC_BUTTON_LABEL_HELP_BACKGROUND_SERVICE",
+                    "description": "TRANSLATE.RAC_BUTTON_DESCRIPTION_HELP_BACKGROUND_SERVICE",
+                    "button_label": "TRANSLATE.RAC_OPEN",
+                    "onClick": {
+                        "type": "openUrl",
+                        "url": "https://github.com/pettarin/alsa-rme-adi2-volume-control"
+                    }
+                }
+            ]
         }
     ]
 }
