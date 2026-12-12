@@ -31,11 +31,67 @@ test('the service configuration file is /tmp/rme_adi2_controller.config.json', (
   assert.equal(plugin.serviceConfigFilePath, '/tmp/rme_adi2_controller.config.json');
 });
 
-test('onStart writes an empty dictionary to the service configuration file', async () => {
+const readServiceConfig = (plugin) => JSON.parse(fs.readFileSync(plugin.serviceConfigFilePath, 'utf8'));
+
+test('onStart writes the default settings to the service configuration file, in the schema of the service', async () => {
   const plugin = newPlugin(fakeVolumio());
   plugin.onVolumioStart();
   await plugin.onStart();
-  assert.deepEqual(JSON.parse(fs.readFileSync(plugin.serviceConfigFilePath, 'utf8')), {});
+  assert.deepEqual(readServiceConfig(plugin), {
+    card: { card_number: null },
+    device: { device_name: 'autodetect', device_id: null },
+    midi: { midi_device: 'autodetect' },
+    alsa_controls: {
+      add_db_metadata: false,
+      line12_switch: true,
+      line12_volume: 50,
+      line12_min_db: -60,
+      line12_max_db: -10,
+      no_phones34: false,
+      no_line12: false,
+      phones34_switch: true,
+      phones34_volume: 50,
+      phones34_min_db: -90,
+      phones34_max_db: -40,
+    },
+    sync: {
+      bound_device_volume: true,
+      enforce_alsa_volume: true,
+      initialize_state_from_device: true,
+      synchronize_state: true,
+    },
+    misc: {
+      ignore_card_errors: false,
+      ignore_midi_errors: false,
+      no_lock_card: false,
+      no_uninstall_on_exit: null,
+      verbose: false,
+    },
+  });
+});
+
+test('the service configuration file follows the saved settings', async () => {
+  const plugin = newPlugin(fakeVolumio());
+  plugin.onVolumioStart();
+  plugin.config.set('card_number', '2');
+  plugin.config.set('device_name', 'ADI-2 DAC');
+  plugin.config.set('lock_card', false);
+  plugin.config.set('verbose_log', true);
+  plugin.config.set('synchronize_state', false);
+  plugin.config.set('line12_active', false);
+  plugin.config.set('phones34_min_db', '-72.5');
+  plugin.config.set('phones34_volume', 'not a number');
+  await plugin.onStart();
+  const serviceConfig = readServiceConfig(plugin);
+  assert.equal(serviceConfig.card.card_number, 2);
+  assert.equal(serviceConfig.device.device_name, 'ADI-2 DAC');
+  assert.equal(serviceConfig.misc.no_lock_card, true);
+  assert.equal(serviceConfig.misc.verbose, true);
+  assert.equal(serviceConfig.sync.synchronize_state, false);
+  assert.equal(serviceConfig.alsa_controls.no_line12, true);
+  assert.equal(serviceConfig.alsa_controls.no_phones34, false);
+  assert.equal(serviceConfig.alsa_controls.phones34_min_db, -72.5);
+  assert.equal(serviceConfig.alsa_controls.phones34_volume, null);
 });
 
 test('onStart rejects and logs when the service configuration file cannot be written', async () => {

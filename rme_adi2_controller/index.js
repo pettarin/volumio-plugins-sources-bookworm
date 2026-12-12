@@ -48,8 +48,6 @@ module.exports = class RmeAdi2Controller {
 
   onStart() {
     this.strings = this.loadStrings();
-    // TODO this.logger.info(`rme_adi2_controller: ${this.config.get('greeting')}`);
-    this.logger.info('rme_adi2_controller: onStart');
     return this.writeServiceConfigFile();
   }
 
@@ -70,17 +68,6 @@ module.exports = class RmeAdi2Controller {
         uiconf.sections[0].content[0].value = this.config.get('greeting');
         return uiconf;
       });
-  }
-
-  // Called by the Save button of the settings page (onSave in UIConfig.json).
-  saveSettings(data) {
-    // TODO this.config.set('greeting', data.greeting);
-    this.commandRouter.pushToastMessage(
-      'success',
-      this.strings.RAC_PLUGIN_NAME,
-      this.strings.RAC_SETTINGS_SAVED
-    );
-    return libQ.resolve();
   }
 
   // The plugin's own strings in the user's language,
@@ -108,11 +95,106 @@ module.exports = class RmeAdi2Controller {
     return path.join(__dirname, name);
   }
 
-  // Writes the configuration file of the background service.
-  // TODO dump the plugin configuration instead of an empty dictionary.
+
+  // //////////////////////////////////////////////////////////////////////////
+  // Apply Settings Handlers
+  // //////////////////////////////////////////////////////////////////////////
+
+  saveSettings(data) {
+    // TODO this.config.set('greeting', data.greeting);
+    this.commandRouter.pushToastMessage(
+      'success',
+      this.strings.RAC_PLUGIN_NAME,
+      this.strings.RAC_SETTINGS_SAVED
+    );
+    return libQ.resolve();
+  }
+
+  applyServiceActive(data) {
+    this.logger.info("DEBUG: called applyServiceActive");
+    this.logger.info("DEBUG: data: " + data);
+    return this.saveSettings(data);
+  }
+
+  // //////////////////////////////////////////////////////////////////////////
+  // Service Configuration File
+  // //////////////////////////////////////////////////////////////////////////
+
+  // The value of a plugin setting as a number,
+  // or null (the service uses its own default) when it is not one.
+  toNumberOrNull(value) {
+    if (value === null || value === undefined || String(value).trim() === '') {
+      return null;
+    }
+    const number = Number(value);
+    return Number.isFinite(number) ? number : null;
+  }
+
+  // Maps the plugin configuration (v-conf) to the configuration file
+  // of the background service, whose schema is shown by
+  // res/service_configuration_example.json
+  //
+  // Each key is the long name of a command line option of the service.
+  // A null value leaves the option alone, so the service uses its default.
+  // An option that takes no value (no_line12, no_phones34, no_lock_card,
+  // verbose) is applied when true.
+  mapPluginConfigToServiceConfig() {
+    const config = this.config;
+    const cardNumber = config.get('card_number');
+    return {
+      card: {
+        card_number:
+          cardNumber === 'autodetect'
+            ? null
+            : this.toNumberOrNull(cardNumber)
+      },
+      device: {
+        device_name: config.get('device_name'),
+        device_id: null
+      },
+      midi: {
+        midi_device: 'autodetect'
+      },
+      alsa_controls: {
+        add_db_metadata: Boolean(config.get('add_db_metadata')),
+        line12_switch: true,
+        line12_volume: this.toNumberOrNull(config.get('line12_volume')),
+        line12_min_db: this.toNumberOrNull(config.get('line12_min_db')),
+        line12_max_db: this.toNumberOrNull(config.get('line12_max_db')),
+        no_phones34: !config.get('phones34_active'),
+        no_line12: !config.get('line12_active'),
+        phones34_switch: true,
+        phones34_volume: this.toNumberOrNull(config.get('phones34_volume')),
+        phones34_min_db: this.toNumberOrNull(config.get('phones34_min_db')),
+        phones34_max_db: this.toNumberOrNull(config.get('phones34_max_db'))
+      },
+      sync: {
+        bound_device_volume: Boolean(config.get('bound_device_volume')),
+        enforce_alsa_volume: Boolean(config.get('enforce_alsa_volume')),
+        initialize_state_from_device: Boolean(
+          config.get('initialize_state_from_device')
+        ),
+        synchronize_state: Boolean(config.get('synchronize_state'))
+      },
+      misc: {
+        ignore_card_errors: false,
+        ignore_midi_errors: false,
+        no_lock_card: !config.get('lock_card'),
+        no_uninstall_on_exit: null,
+        verbose: Boolean(config.get('verbose_log'))
+      }
+    };
+  }
+
+  // Writes the configuration file of the background service,
+  // from the plugin configuration.
   writeServiceConfigFile() {
     const defer = libQ.defer();
-    const serviceConfig = {};
+    const serviceConfig = this.mapPluginConfigToServiceConfig();
+
+    this.logger.info(
+      `rme_adi2_controller: writing ${this.serviceConfigFilePath} ...`
+    );
     fs.writeFile(
       this.serviceConfigFilePath,
       `${JSON.stringify(serviceConfig, null, 2)}\n`,
@@ -120,24 +202,18 @@ module.exports = class RmeAdi2Controller {
       (error) => {
         if (error) {
           this.logger.error(
-            `rme_adi2_controller: cannot write ${this.serviceConfigFilePath}: ${error.message}`
+            `rme_adi2_controller: writing ${this.serviceConfigFilePath} ... failed: ${error.message}`
           );
           defer.reject(error);
           return;
         }
         this.logger.info(
-          `rme_adi2_controller: written ${this.serviceConfigFilePath}`
+          `rme_adi2_controller: writing ${this.serviceConfigFilePath} ... done`
         );
         defer.resolve();
       }
     );
     return defer.promise;
-  }
-
-  applyServiceActive(data) {
-    this.logger.info("DEBUG: called applyServiceActive");
-    this.logger.info("DEBUG: data: " + data);
-    return this.saveSettings(data);
   }
 
 };

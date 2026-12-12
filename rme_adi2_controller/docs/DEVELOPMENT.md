@@ -22,7 +22,8 @@ volumio-plugins-sources-bookworm/rme_adi2_controller
 ├── package-lock.json
 ├── README.md                                           <- README file for the end user
 ├── res                                                 <- resources for the developer
-│   └── check_uninstall_was_clean.sh                    <- helper script to check that uninstall.sh left no relics
+│   ├── check_uninstall_was_clean.sh                    <- helper script to check that uninstall.sh left no relics
+│   └── service_configuration_example.json              <- example of the configuration file accepted by the background service
 ├── service                                             <- background service
 │   ├── bin
 │   │   ├── amd64
