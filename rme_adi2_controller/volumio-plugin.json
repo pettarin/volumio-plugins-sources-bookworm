@@ -9,5 +9,11 @@
   "engines": { "volumio": ">=4.0.0 <5.0.0", "api": "1" },
   "arch": ["armhf", "amd64"],
   "permissions": ["ui:toast"],
-  "license": "GPL-3.0-or-later"
+  "license": "GPL-3.0-or-later",
+  "system": {
+    "apt": [
+      "libasound2",
+      "libcjson1"
+    ]
+  }
 }
