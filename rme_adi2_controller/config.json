@@ -1,3 +1,78 @@
 {
-  "greeting": { "type": "string", "value": "Hello from Volumio" }
+    "add_db_metadata": {
+        "type": "boolean",
+        "value": false
+    },
+    "bound_device_volume": {
+        "type": "boolean",
+        "value": true
+    },
+    "card_number": {
+        "type": "string",
+        "value": "autodetect"
+    },
+    "device_name": {
+        "type": "string",
+        "value": "autodetect"
+    },
+    "enforce_alsa_volume": {
+        "type": "boolean",
+        "value": true
+    },
+    "initialize_state_from_device": {
+        "type": "boolean",
+        "value": true
+    },
+    "line12_active": {
+        "type": "boolean",
+        "value": true
+    },
+    "line12_min_db": {
+        "type": "string",
+        "value": "-60.0"
+    },
+    "line12_max_db":{
+        "type": "string",
+        "value": "-10.0"
+    },
+    "line12_volume":{
+        "type": "string",
+        "value": "50"
+    },
+    "lock_card":{
+        "type": "boolean",
+        "value": true
+    },
+    "phones34_active": {
+        "type": "boolean",
+        "value": true
+    },
+    "phones34_min_db":{
+        "type": "string",
+        "value": "-90.0"
+    },
+    "phones34_max_db":{
+        "type": "string",
+        "value": "-40.0"
+    },
+    "phones34_volume":{
+        "type": "string",
+        "value": "50"
+    },
+    "service_active": {
+        "type": "boolean",
+        "value": true
+    },
+    "synchronize_state": {
+        "type": "boolean",
+        "value": true
+    },
+    "verbose_log": {
+        "type": "boolean",
+        "value": false
+    },
+    "zzzzzz_dummy_last_item_ignore_me": {
+        "type": "boolean",
+        "value": true
+    }
 }
