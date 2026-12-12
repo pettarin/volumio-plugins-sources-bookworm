@@ -9,10 +9,21 @@ const os = require('os');
 const path = require('path');
 const { fakeVolumio, isKew } = require('./volumio');
 
+const systemctl = (action) => ['/usr/bin/sudo', '-n', '/bin/systemctl', action, 'alsa-rme-adi2-volume-control.service'];
+
 // A plugin whose service configuration file is in a temporary folder,
 // not in /tmp itself.
+// It never runs a program: the commands it would run are in plugin.commands,
+// and fail with plugin.commandError when the test sets one.
 const newPlugin = (volumio) => {
   const plugin = new Plugin(volumio.context);
+  plugin.commands = [];
+  plugin.commandError = null;
+  plugin.execFile = (file, args, options, callback) => {
+    plugin.commands.push([file, ...args]);
+    const error = plugin.commandError;
+    setImmediate(() => callback(error, '', error ? 'Failed to start unit' : ''));
+  };
   plugin.serviceConfigFilePath = path.join(
     fs.mkdtempSync(path.join(os.tmpdir(), 'plugin-test-service-')),
     'rme_adi2_controller.config.json'
@@ -242,7 +253,8 @@ test('Save stores the fields of each section, tells the user, and the settings p
   });
 
   assert.equal(volumio.toasts.length, 5);
-  for (const toast of volumio.toasts) {
+  assert.deepEqual(volumio.toasts[0], { type: 'success', title: 'RME ADI-2 Controller', message: 'Background service stopped' });
+  for (const toast of volumio.toasts.slice(1)) {
     assert.deepEqual(toast, { type: 'success', title: 'RME ADI-2 Controller', message: 'Settings saved' });
   }
 
@@ -303,12 +315,61 @@ test('Save stores only the fields of its own section, and keeps those it is not 
 test('Save tells the user when the service configuration file cannot be written, and still stores the settings', async () => {
   const { plugin, volumio } = await startedPlugin();
   plugin.serviceConfigFilePath = path.join(plugin.serviceConfigFilePath, 'missing', 'file.json');
-  await plugin.applyServiceActive({ service_active: false });
-  assert.equal(plugin.config.get('service_active'), false);
+  await plugin.applyServiceSettingsGeneral({ verbose_log: true });
+  assert.equal(plugin.config.get('verbose_log'), true);
   assert.equal(volumio.toasts.length, 1);
   assert.equal(volumio.toasts[0].type, 'error');
   assert.ok(volumio.toasts[0].message);
   assert.equal(volumio.errors.length, 1);
+});
+
+test('the plugin runs no program by itself, and the other sections do not touch the service', async () => {
+  const { plugin } = await startedPlugin();
+  await plugin.applyServiceSettingsGeneral({ verbose_log: true });
+  await plugin.applyServiceSettingsLine12({ line12_volume: option('70') });
+  assert.deepEqual(plugin.commands, []);
+});
+
+test('switching the background service on writes its configuration file and starts it', async () => {
+  const { plugin, volumio } = await startedPlugin();
+  plugin.config.set('verbose_log', true);
+  fs.rmSync(plugin.serviceConfigFilePath);
+  assert.ok(isKew(plugin.applyServiceActive({ service_active: false })));
+  await plugin.applyServiceActive({ service_active: true });
+  assert.equal(plugin.config.get('service_active'), true);
+  assert.deepEqual(plugin.commands, [systemctl('stop'), systemctl('start')]);
+  assert.equal(readServiceConfig(plugin).misc.verbose, true);
+  assert.deepEqual(volumio.toasts.at(-1), { type: 'success', title: 'RME ADI-2 Controller', message: 'Background service started' });
+});
+
+test('switching the background service off stops it', async () => {
+  const { plugin, volumio } = await startedPlugin();
+  await plugin.applyServiceActive({ service_active: false });
+  assert.equal(plugin.config.get('service_active'), false);
+  assert.deepEqual(plugin.commands, [systemctl('stop')]);
+  assert.deepEqual(volumio.toasts, [{ type: 'success', title: 'RME ADI-2 Controller', message: 'Background service stopped' }]);
+});
+
+test('the user is told when the background service cannot be started or stopped', async () => {
+  const { plugin, volumio } = await startedPlugin();
+  plugin.commandError = new Error('exit code 1');
+  await plugin.applyServiceActive({ service_active: true });
+  await plugin.applyServiceActive({ service_active: false });
+  assert.deepEqual(volumio.toasts, [
+    { type: 'error', title: 'RME ADI-2 Controller', message: 'The background service could not be started' },
+    { type: 'error', title: 'RME ADI-2 Controller', message: 'The background service could not be stopped' },
+  ]);
+  assert.equal(volumio.errors.length, 2);
+  for (const line of volumio.errors) assert.match(line, /^rme_adi2_controller: systemctl .* failed: Failed to start unit$/);
+});
+
+test('the background service is not started when its configuration file cannot be written', async () => {
+  const { plugin, volumio } = await startedPlugin();
+  plugin.serviceConfigFilePath = path.join(plugin.serviceConfigFilePath, 'missing', 'file.json');
+  await plugin.applyServiceActive({ service_active: true });
+  assert.deepEqual(plugin.commands, []);
+  assert.equal(volumio.toasts.length, 1);
+  assert.equal(volumio.toasts[0].type, 'error');
 });
 
 /*

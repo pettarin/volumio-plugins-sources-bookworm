@@ -1,5 +1,6 @@
 'use strict';
 
+const { execFile } = require('child_process');
 const fs = require('fs');
 const path = require('path');
 const libQ = require('kew');
@@ -17,6 +18,15 @@ const VConf = (() => {
 // The configuration file the background service reads at start
 // (the -c option in its systemd unit).
 const SERVICE_CONFIG_FILE_PATH = '/tmp/rme_adi2_controller.config.json';
+
+// The systemd unit of the background service, installed by install.sh.
+const SERVICE_UNIT_NAME = 'alsa-rme-adi2-volume-control.service';
+
+// The plugin runs as the volumio user, which may run systemctl as root
+// without a password: -n makes sudo fail at once instead of asking for one.
+const SUDO_FILE_PATH = '/usr/bin/sudo';
+const SYSTEMCTL_FILE_PATH = '/bin/systemctl';
+const SYSTEMCTL_TIMEOUT_MILLISECONDS = 20000;
 
 // The switches of the settings page that show the opposite of the setting
 // they store: the settings have the names and the meaning of the options
@@ -39,6 +49,8 @@ module.exports = class RmeAdi2Controller {
     this.commandRouter = context.coreCommand;
     this.logger = context.logger;
     this.serviceConfigFilePath = SERVICE_CONFIG_FILE_PATH;
+    // Runs a program: the tests replace it.
+    this.execFile = execFile;
   }
 
   // Volumio copies these files to /data/configuration/<type>/<id>/
@@ -146,8 +158,39 @@ module.exports = class RmeAdi2Controller {
   // Each handler is the onSave method of a section of UIConfig.json,
   // called with { <field id>: value } for the fields of that section.
 
+  // Stores the switch and starts or stops the background service with it.
+  // Starting writes the configuration file of the service first,
+  // so that the service reads the saved settings.
   applyServiceActive(data) {
-    return this.saveSettings(data, ['service_active']);
+    const defer = libQ.defer();
+    this.storeFieldValues(data, ['service_active']);
+    const active = Boolean(this.config.get('service_active'));
+    const toast = (type, key) => {
+      this.commandRouter.pushToastMessage(
+        type,
+        this.strings.RAC_PLUGIN_NAME,
+        this.strings[key]
+      );
+      defer.resolve();
+    };
+    // Both writeServiceConfigFile() and controlService() log their errors.
+    if (active) {
+      this.writeServiceConfigFile().then(
+        () => {
+          this.controlService('start').then(
+            () => toast('success', 'RAC_SERVICE_STARTED'),
+            () => toast('error', 'RAC_SERVICE_NOT_STARTED')
+          );
+        },
+        () => toast('error', 'RAC_SETTINGS_NOT_APPLIED')
+      );
+    } else {
+      this.controlService('stop').then(
+        () => toast('success', 'RAC_SERVICE_STOPPED'),
+        () => toast('error', 'RAC_SERVICE_NOT_STOPPED')
+      );
+    }
+    return defer.promise;
   }
 
   applyServiceSettingsGeneral(data) {
@@ -194,11 +237,7 @@ module.exports = class RmeAdi2Controller {
   // A field that is not in data keeps its saved value.
   saveSettings(data, fieldIds) {
     const defer = libQ.defer();
-    for (const fieldId of fieldIds) {
-      if (data && data[fieldId] !== undefined && data[fieldId] !== null) {
-        this.saveFieldValue(fieldId, data[fieldId]);
-      }
-    }
+    this.storeFieldValues(data, fieldIds);
     this.writeServiceConfigFile().then(
       () => {
         this.commandRouter.pushToastMessage(
@@ -221,6 +260,16 @@ module.exports = class RmeAdi2Controller {
     return defer.promise;
   }
 
+  // Stores the values of the given fields of the settings page.
+  // A field that is not in data keeps its saved value.
+  storeFieldValues(data, fieldIds) {
+    for (const fieldId of fieldIds) {
+      if (data && data[fieldId] !== undefined && data[fieldId] !== null) {
+        this.saveFieldValue(fieldId, data[fieldId]);
+      }
+    }
+  }
+
   // Stores the value of a field of the settings page: the opposite
   // of fillInSavedValue().
   // A switch sends true or false, a select sends its { value, label } pair.
@@ -234,6 +283,40 @@ module.exports = class RmeAdi2Controller {
     } else {
       this.config.set(key, String(value));
     }
+  }
+
+  // //////////////////////////////////////////////////////////////////////////
+  // Service Control
+  // //////////////////////////////////////////////////////////////////////////
+
+  // Runs "systemctl <action>" on the unit of the background service, as root.
+  // The action is 'start' or 'stop'.
+  controlService(action) {
+    const defer = libQ.defer();
+    const args = ['-n', SYSTEMCTL_FILE_PATH, action, SERVICE_UNIT_NAME];
+    this.logger.info(
+      `rme_adi2_controller: systemctl ${action} ${SERVICE_UNIT_NAME} ...`
+    );
+    this.execFile(
+      SUDO_FILE_PATH,
+      args,
+      { timeout: SYSTEMCTL_TIMEOUT_MILLISECONDS },
+      (error, stdout, stderr) => {
+        if (error) {
+          const reason = String(stderr || '').trim() || error.message;
+          this.logger.error(
+            `rme_adi2_controller: systemctl ${action} ${SERVICE_UNIT_NAME} ... failed: ${reason}`
+          );
+          defer.reject(error);
+          return;
+        }
+        this.logger.info(
+          `rme_adi2_controller: systemctl ${action} ${SERVICE_UNIT_NAME} ... done`
+        );
+        defer.resolve();
+      }
+    );
+    return defer.promise;
   }
 
   // //////////////////////////////////////////////////////////////////////////
