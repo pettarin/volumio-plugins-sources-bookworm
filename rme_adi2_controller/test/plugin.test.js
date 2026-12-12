@@ -111,6 +111,7 @@ test('onStart rejects and logs when the service configuration file cannot be wri
   plugin.serviceConfigFilePath = path.join(plugin.serviceConfigFilePath, 'missing', 'file.json');
   plugin.onVolumioStart();
   await assert.rejects(async () => { await plugin.onStart(); });
+  assert.deepEqual(plugin.commands, []);
   assert.equal(volumio.errors.length, 1);
   assert.match(volumio.errors[0], /^rme_adi2_controller: /);
 });
@@ -218,11 +219,13 @@ test('the settings page shows the saved values', async () => {
 const option = (value) => ({ value, label: value });
 
 // A started plugin, with its fake Volumio.
+// The commands it ran to start are forgotten: plugin.commands holds what it runs next.
 const startedPlugin = async () => {
   const volumio = fakeVolumio();
   const plugin = newPlugin(volumio);
   plugin.onVolumioStart();
   await plugin.onStart();
+  plugin.commands.length = 0;
   return { plugin, volumio };
 };
 
@@ -325,7 +328,6 @@ test('Save tells the user when the service configuration file cannot be written,
 
 test('saving any other section restarts the background service, after writing its configuration file', async () => {
   const { plugin, volumio } = await startedPlugin();
-  assert.deepEqual(plugin.commands, []);
   // the file as it is when the service is restarted
   const filesAtRestart = [];
   const record = plugin.execFile;
@@ -414,6 +416,60 @@ test('the background service is not started when its configuration file cannot b
   assert.deepEqual(plugin.commands, []);
   assert.equal(volumio.toasts.length, 1);
   assert.equal(volumio.toasts[0].type, 'error');
+});
+
+test('onStart starts the background service, after writing its configuration file', async () => {
+  const volumio = fakeVolumio();
+  const plugin = newPlugin(volumio);
+  plugin.onVolumioStart();
+  plugin.config.set('verbose_log', true);
+  const filesAtStart = [];
+  const record = plugin.execFile;
+  plugin.execFile = (...args) => { filesAtStart.push(readServiceConfig(plugin)); record(...args); };
+  await plugin.onStart();
+  assert.deepEqual(plugin.commands, [systemctl('start')]);
+  assert.equal(filesAtStart[0].misc.verbose, true);
+  assert.deepEqual(volumio.toasts, []);
+});
+
+test('onStart does not start a background service that is switched off', async () => {
+  const plugin = newPlugin(fakeVolumio());
+  plugin.onVolumioStart();
+  plugin.config.set('service_active', false);
+  await plugin.onStart();
+  assert.deepEqual(plugin.commands, []);
+  assert.equal(readServiceConfig(plugin).device.device_name, 'autodetect');
+});
+
+test('the plugin starts even when the background service cannot be started', async () => {
+  const volumio = fakeVolumio();
+  const plugin = newPlugin(volumio);
+  plugin.commandError = new Error('exit code 1');
+  plugin.onVolumioStart();
+  await plugin.onStart();
+  assert.deepEqual(plugin.commands, [systemctl('start')]);
+  assert.equal(volumio.errors.length, 1);
+  assert.match(volumio.errors[0], /^rme_adi2_controller: systemctl start .* failed/);
+});
+
+test('onStop stops the background service, switched on or off', async () => {
+  const { plugin } = await startedPlugin();
+  await plugin.onStop();
+  assert.deepEqual(plugin.commands, [systemctl('stop')]);
+  // the switch is as the user left it: the service starts again with the plugin
+  assert.equal(plugin.config.get('service_active'), true);
+
+  plugin.config.set('service_active', false);
+  await plugin.onStop();
+  assert.deepEqual(plugin.commands, [systemctl('stop'), systemctl('stop')]);
+});
+
+test('the plugin stops even when the background service cannot be stopped', async () => {
+  const { plugin, volumio } = await startedPlugin();
+  plugin.commandError = new Error('exit code 1');
+  await plugin.onStop();
+  assert.deepEqual(plugin.commands, [systemctl('stop')]);
+  assert.equal(volumio.errors.length, 1);
 });
 
 /*

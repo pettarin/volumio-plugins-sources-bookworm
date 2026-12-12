@@ -362,16 +362,17 @@ Navigate to the `http://<your volumio host>/dev` page,
 and enable the Volumio live log.
 
 In a different browser tab,
-go to the Plugins settings,
-and disable and then re-enable the plugin.
+go to the settings of the plugin,
+and in the "Background Service" section
+switch "Background service activated" off and hit the "Apply" button,
+then switch it on again and hit the "Apply" button.
 
 In the live log text area you should see messages like the following ones:
 
 ```
-info: Stopping and disabling service ...
-info: Stopping and disabling service ... done
-info: Disabling plugin rme_adi2_controller
-info: Done.
+info: CALLMETHOD: system_hardware rme_adi2_controller applyServiceActive [object Object]
+info: CoreCommandRouter::executeOnPlugin: rme_adi2_controller , applyServiceActive
+info: rme_adi2_controller: systemctl stop rme-adi2-controller.service ...
  volumio : PWD=/ ; USER=root ; COMMAND=/bin/systemctl stop rme-adi2-controller.service
 pam_unix(sudo:session): session opened for user root(uid=0) by (uid=1000)
 [INFO] Control loop exited with return code '0'
@@ -379,59 +380,24 @@ Stopping rme-adi2-controller.service - Service exposing ALSA mute/volume control
 rme-adi2-controller.service: Deactivated successfully.
 Stopped rme-adi2-controller.service - Service exposing ALSA mute/volume controls on an RME ADI-2 device via MIDI.
 pam_unix(sudo:session): session closed for user root
-info: ALSA RME ADI-2 Volume Control: service stopped
- volumio : PWD=/ ; USER=root ; COMMAND=/bin/systemctl disable rme-adi2-controller.service
-pam_unix(sudo:session): session opened for user root(uid=0) by (uid=1000)
-Reloading.
-/lib/systemd/system/sshtunnel.service:6: Standard output type syslog is obsolete, automatically updating to journal. Please update your unit file, and consider removing the setting altogether.
-/lib/systemd/system/sshtunnel.service:7: Standard output type syslog is obsolete, automatically updating to journal. Please update your unit file, and consider removing the setting altogether.
-pam_unix(sudo:session): session closed for user root
-info: ALSA RME ADI-2 Volume Control: service disabled
-info: Enabling plugin rme_adi2_controller
-info: Loading plugin "rme_adi2_controller"...
-info: Applying required configuration parameters for plugin rme_adi2_controller
-info: PLUGIN START: rme_adi2_controller
-info: Configuration
-info:   add_db_metadata:              false
-info:   bound_device_volume:          true
-info:   card_number:                  autodetect
-info:   device_name:                  autodetect
-info:   enforce_alsa_volume:          true
-info:   initialize_state_from_device: true
-info:   line12_active:                true
-info:   line12_max_db:                -10.0
-info:   line12_min_db:                -60.0
-info:   line12_volume:                50
-info:   lock_card:                    true
-info:   phones34_active:              true
-info:   phones34_max_db:              -40.0
-info:   phones34_min_db:              -90.0
-info:   phones34_volume:              50
-info:   service_active:               true
-info:   synchronize_state:            true
-info:   verbose_log:                  false
-info: Enabling and starting service ...
-info: Enabling and starting service ... done
-info: Done.
- volumio : PWD=/ ; USER=root ; COMMAND=/bin/systemctl enable rme-adi2-controller.service
-pam_unix(sudo:session): session opened for user root(uid=0) by (uid=1000)
-Reloading.
-/lib/systemd/system/sshtunnel.service:6: Standard output type syslog is obsolete, automatically updating to journal. Please update your unit file, and consider removing the setting altogether.
-/lib/systemd/system/sshtunnel.service:7: Standard output type syslog is obsolete, automatically updating to journal. Please update your unit file, and consider removing the setting altogether.
-pam_unix(sudo:session): session closed for user root
-info: ALSA RME ADI-2 Volume Control: service enabled
+info: rme_adi2_controller: systemctl stop rme-adi2-controller.service ... done
+info: CALLMETHOD: system_hardware rme_adi2_controller applyServiceActive [object Object]
+info: CoreCommandRouter::executeOnPlugin: rme_adi2_controller , applyServiceActive
+info: rme_adi2_controller: writing /tmp/rme_adi2_controller.config.json ...
+info: rme_adi2_controller: writing /tmp/rme_adi2_controller.config.json ... done
+info: rme_adi2_controller: systemctl start rme-adi2-controller.service ...
  volumio : PWD=/ ; USER=root ; COMMAND=/bin/systemctl start rme-adi2-controller.service
 pam_unix(sudo:session): session opened for user root(uid=0) by (uid=1000)
 Started rme-adi2-controller.service - Service exposing ALSA mute/volume controls on an RME ADI-2 device via MIDI.
 pam_unix(sudo:session): session closed for user root
-info: ALSA RME ADI-2 Volume Control: service started
+info: rme_adi2_controller: systemctl start rme-adi2-controller.service ... done
 [INFO] Using device ID '0x73'
 [INFO] Using ALSA card '5'
 [INFO] Using MIDI device 'hw:5,0,0'
 [INFO] Reading the initial state from the device
-[INFO] GET volume 54 == -33.0 dB on line12
+[INFO] GET volume 50 == -35.0 dB on line12
 [INFO] GET mute off on line12
-[INFO] GET volume 50 == -65.0 dB on phones34
+[INFO] GET volume 40 == -70.0 dB on phones34
 [INFO] GET mute off on phones34
 [INFO] Start control loop for device ID '0x73' on MIDI device 'hw:5,0,0' of ALSA card number '5'
 [INFO] Monitoring ALSA user-defined control elements 'Line Output 1/2 Playback Volume' and 'Line Output 1/2 Playback Switch' for changes

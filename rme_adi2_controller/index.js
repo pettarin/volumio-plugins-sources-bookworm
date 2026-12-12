@@ -26,7 +26,7 @@ const SERVICE_UNIT_NAME = 'rme-adi2-controller.service';
 // without a password: -n makes sudo fail at once instead of asking for one.
 const SUDO_FILE_PATH = '/usr/bin/sudo';
 const SYSTEMCTL_FILE_PATH = '/bin/systemctl';
-const SYSTEMCTL_TIMEOUT_MILLISECONDS = 20000;
+const SYSTEMCTL_TIMEOUT_MILLISECONDS = 5000;
 
 // The switches of the settings page that show the opposite of the setting
 // they store: the settings have the names and the meaning of the options
@@ -70,13 +70,40 @@ module.exports = class RmeAdi2Controller {
     return libQ.resolve();
   }
 
+  // Writes the configuration file of the background service, then starts
+  // the service when it is switched on (service_active).
+  // A service that cannot be started, as when the RME ADI-2 device is off,
+  // does not fail the plugin: the settings page stays reachable.
   onStart() {
+    const defer = libQ.defer();
     this.strings = this.loadStrings();
-    return this.writeServiceConfigFile();
+    // Both writeServiceConfigFile() and controlService() log their errors.
+    this.writeServiceConfigFile().then(
+      () => {
+        if (!this.config.get('service_active')) {
+          defer.resolve();
+          return;
+        }
+        this.controlService('start').then(
+          () => defer.resolve(),
+          () => defer.resolve()
+        );
+      },
+      (error) => defer.reject(error)
+    );
+    return defer.promise;
   }
 
+  // Stops the background service, whether it is switched on or not.
+  // The plugin is stopped even when the service cannot be.
   onStop() {
-    return libQ.resolve();
+    const defer = libQ.defer();
+    // controlService() logs its errors.
+    this.controlService('stop').then(
+      () => defer.resolve(),
+      () => defer.resolve()
+    );
+    return defer.promise;
   }
 
   // The settings page: UIConfig.json, translated,
