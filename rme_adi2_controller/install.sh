@@ -44,6 +44,8 @@ SERVICE_DIRECTORY_PATH="$SCRIPT_DIRECTORY_PATH/service"
 # which is expected to contain one sub-directory
 # for each of the supported architectures
 SERVICE_EXECUTABLE_BIN_DIRECTORY_PATH="$SERVICE_DIRECTORY_PATH/bin"
+
+# Absolute path of the service executable file
 SERVICE_EXECUTABLE_FILE_NAME="alsa-rme-adi2-volume-control"
 SERVICE_EXECUTABLE_FILE_DESTINATION_PATH="/usr/local/bin/$SERVICE_EXECUTABLE_FILE_NAME"
 
@@ -51,7 +53,6 @@ SERVICE_EXECUTABLE_FILE_DESTINATION_PATH="/usr/local/bin/$SERVICE_EXECUTABLE_FIL
 SERVICE_UNIT_FILE_NAME="alsa-rme-adi2-volume-control.service"
 SERVICE_UNIT_FILE_SOURCE_PATH="$SERVICE_DIRECTORY_PATH/systemd/$SERVICE_UNIT_FILE_NAME"
 SERVICE_UNIT_FILE_DESTINATION_PATH="/lib/systemd/system/$SERVICE_UNIT_FILE_NAME"
-SERVICE_UNIT_FILE_TMP_PATH="/tmp/$SERVICE_UNIT_FILE_NAME"
 
 # Absolute path of the service preset file
 SERVICE_PRESET_FILE_NAME="99-alsa-rme-adi2-volume-control.preset"

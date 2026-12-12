@@ -31,9 +31,7 @@ ARCHITECTURE_CANONICAL_NAME_X86_64="amd64"
 ARCHITECTURE_CANONICAL_NAME_ARM="armhf"
 ARCHITECTURE_CANONICAL_NAME_AARCH64="armhf"
 
-# Absolute path of the bin/ directory,
-# which is expected to contain one sub-directory
-# for each of the supported architectures
+# Absolute path of the service executable file
 SERVICE_EXECUTABLE_FILE_NAME="alsa-rme-adi2-volume-control"
 SERVICE_EXECUTABLE_FILE_DESTINATION_PATH="/usr/local/bin/$SERVICE_EXECUTABLE_FILE_NAME"
 
