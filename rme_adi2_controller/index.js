@@ -58,9 +58,9 @@ module.exports = class RmeAdi2Controller {
     const lang = this.commandRouter.sharedVars.get('language_code');
     return this.commandRouter
       .i18nJson(
-          this.file(`i18n/strings_${lang}.json`),
-          this.file('i18n/strings_en.json'),
-          this.file('UIConfig.json')
+          this.getFilePath(`i18n/strings_${lang}.json`),
+          this.getFilePath('i18n/strings_en.json'),
+          this.getFilePath('UIConfig.json')
       ).then((uiconf) => {
         uiconf.sections[0].content[0].value = this.config.get('greeting');
         return uiconf;
@@ -84,7 +84,10 @@ module.exports = class RmeAdi2Controller {
     const read = (lang) => {
       try {
         return JSON.parse(
-          fs.readFileSync(this.file(`i18n/strings_${lang}.json`), 'utf8')
+          fs.readFileSync(
+            this.getFilePath(`i18n/strings_${lang}.json`),
+            'utf8'
+          )
         );
       } catch {
         return {};
@@ -96,7 +99,14 @@ module.exports = class RmeAdi2Controller {
     };
   }
 
-  file(name) {
+  getFilePath(name) {
     return path.join(__dirname, name);
   }
+
+  applyServiceActive(data) {
+    this.logger.info("DEBUG: called applyServiceActive);
+    this.logger.info("DEBUG: data: " + data);
+    return this.saveSettings(data);
+  }
+
 };

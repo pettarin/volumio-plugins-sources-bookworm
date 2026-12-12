@@ -10,7 +10,7 @@
             "icon": "fa-desktop",
             "onSave": {
                 "type": "controller",
-                "endpoint": "system_hardware/alsa_rme_adi2_volume_control",
+                "endpoint": "system_hardware/rme_adi2_controller",
                 "method": "applyServiceActive"
             },
             "saveButton": {
@@ -36,7 +36,7 @@
             "icon": "fa-gear",
             "onSave": {
                 "type": "controller",
-                "endpoint": "system_hardware/alsa_rme_adi2_volume_control",
+                "endpoint": "system_hardware/rme_adi2_controller",
                 "method": "applyServiceSettingsGeneral"
             },
             "saveButton": {
@@ -111,7 +111,7 @@
             "icon": "fa-gear",
             "onSave": {
                 "type": "controller",
-                "endpoint": "system_hardware/alsa_rme_adi2_volume_control",
+                "endpoint": "system_hardware/rme_adi2_controller",
                 "method": "applyServiceSettingsStateSynchronization"
             },
             "saveButton": {
@@ -161,7 +161,7 @@
             "icon": "fa-music",
             "onSave": {
                 "type": "controller",
-                "endpoint": "system_hardware/alsa_rme_adi2_volume_control",
+                "endpoint": "system_hardware/rme_adi2_controller",
                 "method": "applyServiceSettingsLine12"
             },
             "saveButton": {
@@ -273,7 +273,7 @@
             "icon": "fa-headphones",
             "onSave": {
                 "type": "controller",
-                "endpoint": "system_hardware/alsa_rme_adi2_volume_control",
+                "endpoint": "system_hardware/rme_adi2_controller",
                 "method": "applyServiceSettingsPhones34"
             },
             "saveButton": {
