@@ -370,35 +370,78 @@ then switch it on again and hit the "Apply" button.
 In the live log text area you should see messages like the following ones:
 
 ```
-info: CALLMETHOD: system_hardware rme_adi2_controller applyServiceActive [object Object]
-info: CoreCommandRouter::executeOnPlugin: rme_adi2_controller , applyServiceActive
-info: rme_adi2_controller: systemctl stop rme-adi2-controller.service ...
- volumio : PWD=/ ; USER=root ; COMMAND=/bin/systemctl stop rme-adi2-controller.service
-pam_unix(sudo:session): session opened for user root(uid=0) by (uid=1000)
-[INFO] Control loop exited with return code '0'
-Stopping rme-adi2-controller.service - Service exposing ALSA mute/volume controls on an RME ADI-2 device via MIDI...
-rme-adi2-controller.service: Deactivated successfully.
-Stopped rme-adi2-controller.service - Service exposing ALSA mute/volume controls on an RME ADI-2 device via MIDI.
-pam_unix(sudo:session): session closed for user root
-info: rme_adi2_controller: systemctl stop rme-adi2-controller.service ... done
-info: CALLMETHOD: system_hardware rme_adi2_controller applyServiceActive [object Object]
-info: CoreCommandRouter::executeOnPlugin: rme_adi2_controller , applyServiceActive
+info: Enabling plugin rme_adi2_controller
+info: Loading plugin "rme_adi2_controller"...
+info: PLUGIN START: rme_adi2_controller
+info: rme_adi2_controller: Configuration
+info: rme_adi2_controller:   add_db_metadata:              false
+info: rme_adi2_controller:   bound_device_volume:          true
+info: rme_adi2_controller:   card_number:                  autodetect
+info: rme_adi2_controller:   device_id:                    autodetect
+info: rme_adi2_controller:   device_name:                  autodetect
+info: rme_adi2_controller:   enforce_alsa_volume:          true
+info: rme_adi2_controller:   ignore_card_errors:           false
+info: rme_adi2_controller:   ignore_midi_errors:           false
+info: rme_adi2_controller:   initialize_state_from_device: true
+info: rme_adi2_controller:   line12_max_db:                -10.0
+info: rme_adi2_controller:   line12_min_db:                -60.0
+info: rme_adi2_controller:   line12_switch:                true
+info: rme_adi2_controller:   line12_volume:                50
+info: rme_adi2_controller:   midi_device:                  autodetect
+info: rme_adi2_controller:   no_line12:                    false
+info: rme_adi2_controller:   no_lock_card:                 false
+info: rme_adi2_controller:   no_phones34:                  false
+info: rme_adi2_controller:   no_uninstall_on_exit:         false
+info: rme_adi2_controller:   phones34_max_db:              -40.0
+info: rme_adi2_controller:   phones34_min_db:              -90.0
+info: rme_adi2_controller:   phones34_switch:              true
+info: rme_adi2_controller:   phones34_volume:              50
+info: rme_adi2_controller:   service_active:               true
+info: rme_adi2_controller:   synchronize_state:            true
+info: rme_adi2_controller:   verbose_log:                  true
 info: rme_adi2_controller: writing /tmp/rme_adi2_controller.json ...
 info: rme_adi2_controller: writing /tmp/rme_adi2_controller.json ... done
 info: rme_adi2_controller: systemctl start rme-adi2-controller.service ...
  volumio : PWD=/ ; USER=root ; COMMAND=/bin/systemctl start rme-adi2-controller.service
 pam_unix(sudo:session): session opened for user root(uid=0) by (uid=1000)
-Started rme-adi2-controller.service - Service exposing ALSA mute/volume controls on an RME ADI-2 device via MIDI.
 pam_unix(sudo:session): session closed for user root
+Started rme-adi2-controller.service - Service exposing ALSA mute/volume controls on an RME ADI-2 device via MIDI.
 info: rme_adi2_controller: systemctl start rme-adi2-controller.service ... done
+info: Done.
+[DEBU] Loaded configuration file '/tmp/rme_adi2_controller.json'
+[DEBU] Find ALSA card number and device ID from device name 'autodetect'
+[DEBU] Find ALSA card by name matching query 'ADI-2/4 Pro'
+[DEBU] Discovered ALSA card number '0' with name 'vc4-hdmi-0'
+[DEBU] Discovered ALSA card number '1' with name 'vc4-hdmi-1'
+[DEBU] Discovered ALSA card number '5' with name 'ADI-2/4 Pro SE (52102163)'
+[DEBU] ALSA card number '5' with name 'ADI-2/4 Pro SE (52102163)' matches the query 'ADI-2/4 Pro': returning it
+[DEBU] Found ALSA card number '5' for device ID '0x73' (ADI-2/4 Pro)
+[DEBU] ALSA card number '5' explicitly specified by the user or already determined
 [INFO] Using device ID '0x73'
 [INFO] Using ALSA card '5'
+[DEBU] Opened ALSA card 'hw:5'
+[DEBU] Unable to remove control with name 'Line Output 1/2 Playback Volume'
+[DEBU] Unable to remove control with name 'Line Output 1/2 Playback Switch'
+[DEBU] Unable to remove control with name 'Phones Output 3/4 Playback Volume'
+[DEBU] Unable to remove control with name 'Phones Output 3/4 Playback Switch'
+[DEBU] Removed 0 out of 4 user-defined control element(s)
+[DEBU] Autodetect MIDI device for card number '5'
 [INFO] Using MIDI device 'hw:5,0,0'
+[DEBU] Opened MIDI device 'hw:5,0,0' for reading
 [INFO] Reading the initial state from the device
+[DEBU] WRITE MIDI SysEx: F0 00 20 0D 73 03 09 F7 (request all settings)
+[DEBU] READ MIDI SysEx: 1B 1D 22 (volume: -35.0 dB, output: line12)
+[DEBU] READ MIDI SysEx: 1B 60 00 (mute: off, output: line12)
+[DEBU] READ MIDI SysEx: 4B 1A 44 (volume: -70.0 dB, output: phones34)
+[DEBU] READ MIDI SysEx: 4B 60 00 (mute: off, output: phones34)
 [INFO] GET volume 50 == -35.0 dB on line12
 [INFO] GET mute off on line12
+[DEBU] Created the control element 'Line Output 1/2 Playback Volume' with numid '11'
+[DEBU] Created the control element 'Line Output 1/2 Playback Switch' with numid '12'
 [INFO] GET volume 40 == -70.0 dB on phones34
 [INFO] GET mute off on phones34
+[DEBU] Created the control element 'Phones Output 3/4 Playback Volume' with numid '13'
+[DEBU] Created the control element 'Phones Output 3/4 Playback Switch' with numid '14'
 [INFO] Start control loop for device ID '0x73' on MIDI device 'hw:5,0,0' of ALSA card number '5'
 [INFO] Monitoring ALSA user-defined control elements 'Line Output 1/2 Playback Volume' and 'Line Output 1/2 Playback Switch' for changes
 [INFO] Monitoring ALSA user-defined control elements 'Phones Output 3/4 Playback Volume' and 'Phones Output 3/4 Playback Switch' for changes
