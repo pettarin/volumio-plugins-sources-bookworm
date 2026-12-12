@@ -1,0 +1,13 @@
+{
+  "id": "rme_adi2_controller",
+  "version": "0.1.0",
+  "type": "system_hardware",
+  "function": "rme-adi2-control",
+  "title": "RME ADI-2 Controller",
+  "description": "Control an RME ADI-2 device directly in Volumio.",
+  "icon": "fa-puzzle-piece",
+  "engines": { "volumio": ">=4.0.0 <5.0.0", "api": "1" },
+  "arch": ["armhf", "amd64"],
+  "permissions": ["ui:toast"],
+  "license": "MIT"
+}
