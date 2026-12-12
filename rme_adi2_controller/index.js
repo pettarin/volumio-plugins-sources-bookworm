@@ -28,6 +28,10 @@ const SUDO_FILE_PATH = '/usr/bin/sudo';
 const SYSTEMCTL_FILE_PATH = '/bin/systemctl';
 const SYSTEMCTL_TIMEOUT_MILLISECONDS = 5000;
 
+// The lowest volume, in dB, that the background service accepts
+// as the minimum or the maximum volume of an output.
+const LOWEST_VOLUME_DB = '-93.8';
+
 // A placeholder at the end of config.json: not a setting.
 const DUMMY_SETTING_KEY = 'zzzzzz_dummy_last_item_ignore_me';
 
@@ -199,9 +203,14 @@ module.exports = class RmeAdi2Controller {
   // The service is not restarted while it is switched off
   // (service_active): a restart would start it.
   // A field that is not in data keeps its saved value.
-  saveSettings(data, fieldIds) {
+  // afterStoring, when given, is called once the values are stored
+  // and before anything else: it may change them.
+  saveSettings(data, fieldIds, afterStoring) {
     const defer = libQ.defer();
     this.storeFieldValues(data, fieldIds);
+    if (afterStoring) {
+      afterStoring();
+    }
     this.logConfiguration();
     const toast = (type, key) => {
       this.commandRouter.pushToastMessage(
@@ -323,26 +332,67 @@ module.exports = class RmeAdi2Controller {
   }
 
   applyServiceSettingsLine12(data) {
-    return this.saveSettings(
-      data,
-      [
-        'line12_active',
-        'line12_min_db',
-        'line12_max_db',
-        'line12_volume'
-      ]
-    );
+    return this.saveOutputSettings(data, 'line12', 'phones34');
   }
 
   applyServiceSettingsPhones34(data) {
+    return this.saveOutputSettings(data, 'phones34', 'line12');
+  }
+
+  // Saves the section of an output ('line12' or 'phones34'),
+  // then puts right what the background service would refuse:
+  // see keepOneOutputControlled() and keepVolumeRangeValid().
+  // The settings page shows what was stored when it is opened again.
+  saveOutputSettings(data, output, otherOutput) {
+    const previousMinDb = this.config.get(`${output}_min_db`);
+    const previousMaxDb = this.config.get(`${output}_max_db`);
     return this.saveSettings(
       data,
       [
-        'phones34_active',
-        'phones34_min_db',
-        'phones34_max_db',
-        'phones34_volume'
-      ]
+        `${output}_active`,
+        `${output}_min_db`,
+        `${output}_max_db`,
+        `${output}_volume`
+      ],
+      () => {
+        this.keepOneOutputControlled(output, otherOutput);
+        this.keepVolumeRangeValid(output, previousMinDb, previousMaxDb);
+      }
+    );
+  }
+
+  // The background service controls at least one output: when the user
+  // switches off the control of an output while the other one is off
+  // already, the output just saved stays controlled.
+  keepOneOutputControlled(output, otherOutput) {
+    if (
+      this.config.get(`no_${output}`) && this.config.get(`no_${otherOutput}`)
+    ) {
+      this.config.set(`no_${output}`, false);
+      this.logger.warn(
+        `rme_adi2_controller: ${output} stays controlled: ${otherOutput} is not controlled already`
+      );
+    }
+  }
+
+  // The minimum volume of an output is lower than its maximum volume:
+  // otherwise the minimum becomes the lowest volume there is.
+  // When the maximum is that lowest volume too, no minimum is lower:
+  // both go back to what they were before the save.
+  keepVolumeRangeValid(output, previousMinDb, previousMaxDb) {
+    const minDb = this.toNumberOrNull(this.config.get(`${output}_min_db`));
+    const maxDb = this.toNumberOrNull(this.config.get(`${output}_max_db`));
+    if (minDb === null || maxDb === null || minDb < maxDb) {
+      return;
+    }
+    if (Number(LOWEST_VOLUME_DB) < maxDb) {
+      this.config.set(`${output}_min_db`, LOWEST_VOLUME_DB);
+    } else {
+      this.config.set(`${output}_min_db`, previousMinDb);
+      this.config.set(`${output}_max_db`, previousMaxDb);
+    }
+    this.logger.warn(
+      `rme_adi2_controller: ${output} minimum volume ${minDb} dB is not lower than its maximum volume ${maxDb} dB: using ${this.config.get(`${output}_min_db`)} dB and ${this.config.get(`${output}_max_db`)} dB`
     );
   }
 

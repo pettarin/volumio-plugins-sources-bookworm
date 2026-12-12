@@ -12,6 +12,7 @@ exports.fakeVolumio = () => {
   const toasts = [];
   const logs = [];
   const errors = [];
+  const warnings = [];
   const browseSources = [];
   const coreCommand = {
     pluginManager: { getConfigurationFile: (context, name) => path.join(dir, name) },
@@ -22,8 +23,8 @@ exports.fakeVolumio = () => {
     volumioRemoveToBrowseSources: (name) => browseSources.splice(browseSources.findIndex((s) => s.name === name), 1),
     volumioUpdateToBrowseSources: (name, source) => browseSources.forEach((s, i) => { if (s.name === name) browseSources[i] = source; }),
   };
-  const context = { coreCommand, logger: { info: (m) => logs.push(m), warn: () => {}, error: (m) => errors.push(m) } };
-  return { context, toasts, logs, errors, browseSources };
+  const context = { coreCommand, logger: { info: (m) => logs.push(m), warn: (m) => warnings.push(m), error: (m) => errors.push(m) } };
+  return { context, toasts, logs, errors, warnings, browseSources };
 };
 
 // kew promises are objects with then and fail; native Promises are not.
