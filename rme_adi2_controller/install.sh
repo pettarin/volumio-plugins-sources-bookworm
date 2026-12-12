@@ -83,7 +83,7 @@ on_exit () {
         echo "[INFO] Plugin $PLUGIN_NAME installed correctly"
     else
         # clean up in case of error
-        bash "$UNINSTALLER_FILE_PATH"
+        sh "$UNINSTALLER_FILE_PATH"
 
         echo "[ERRO] Plugin $PLUGIN_NAME failed to install"
     fi
