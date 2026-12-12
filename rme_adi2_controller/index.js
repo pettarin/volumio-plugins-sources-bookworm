@@ -17,7 +17,7 @@ const VConf = (() => {
 
 // The configuration file the background service reads at start
 // (the -c option in its systemd unit).
-const SERVICE_CONFIG_FILE_PATH = '/tmp/rme_adi2_controller.config.json';
+const SERVICE_CONFIG_FILE_PATH = '/tmp/rme_adi2_controller.json';
 
 // The systemd unit of the background service, installed by install.sh.
 const SERVICE_UNIT_NAME = 'rme-adi2-controller.service';

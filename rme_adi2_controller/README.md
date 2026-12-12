@@ -383,8 +383,8 @@ pam_unix(sudo:session): session closed for user root
 info: rme_adi2_controller: systemctl stop rme-adi2-controller.service ... done
 info: CALLMETHOD: system_hardware rme_adi2_controller applyServiceActive [object Object]
 info: CoreCommandRouter::executeOnPlugin: rme_adi2_controller , applyServiceActive
-info: rme_adi2_controller: writing /tmp/rme_adi2_controller.config.json ...
-info: rme_adi2_controller: writing /tmp/rme_adi2_controller.config.json ... done
+info: rme_adi2_controller: writing /tmp/rme_adi2_controller.json ...
+info: rme_adi2_controller: writing /tmp/rme_adi2_controller.json ... done
 info: rme_adi2_controller: systemctl start rme-adi2-controller.service ...
  volumio : PWD=/ ; USER=root ; COMMAND=/bin/systemctl start rme-adi2-controller.service
 pam_unix(sudo:session): session opened for user root(uid=0) by (uid=1000)

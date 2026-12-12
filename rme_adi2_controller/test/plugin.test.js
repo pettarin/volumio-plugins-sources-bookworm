@@ -26,7 +26,7 @@ const newPlugin = (volumio) => {
   };
   plugin.serviceConfigFilePath = path.join(
     fs.mkdtempSync(path.join(os.tmpdir(), 'plugin-test-service-')),
-    'rme_adi2_controller.config.json'
+    'rme_adi2_controller.json'
   );
   return plugin;
 };
@@ -37,9 +37,9 @@ test('every lifecycle method returns a kew promise', () => {
   for (const method of ['onVolumioStart', 'onStart', 'onStop']) assert.ok(isKew(plugin[method]()), method);
 });
 
-test('the service configuration file is /tmp/rme_adi2_controller.config.json', () => {
+test('the service configuration file is /tmp/rme_adi2_controller.json', () => {
   const plugin = new Plugin(fakeVolumio().context);
-  assert.equal(plugin.serviceConfigFilePath, '/tmp/rme_adi2_controller.config.json');
+  assert.equal(plugin.serviceConfigFilePath, '/tmp/rme_adi2_controller.json');
 });
 
 const readServiceConfig = (plugin) => JSON.parse(fs.readFileSync(plugin.serviceConfigFilePath, 'utf8'));
