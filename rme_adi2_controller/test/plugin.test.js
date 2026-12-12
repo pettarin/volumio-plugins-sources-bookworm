@@ -323,10 +323,54 @@ test('Save tells the user when the service configuration file cannot be written,
   assert.equal(volumio.errors.length, 1);
 });
 
-test('the plugin runs no program by itself, and the other sections do not touch the service', async () => {
-  const { plugin } = await startedPlugin();
+test('saving any other section restarts the background service, after writing its configuration file', async () => {
+  const { plugin, volumio } = await startedPlugin();
+  assert.deepEqual(plugin.commands, []);
+  // the file as it is when the service is restarted
+  const filesAtRestart = [];
+  const record = plugin.execFile;
+  plugin.execFile = (...args) => { filesAtRestart.push(readServiceConfig(plugin)); record(...args); };
+
   await plugin.applyServiceSettingsGeneral({ verbose_log: true });
+  await plugin.applyServiceSettingsStateSynchronization({ synchronize_state: false });
   await plugin.applyServiceSettingsLine12({ line12_volume: option('70') });
+  await plugin.applyServiceSettingsPhones34({ phones34_active: false });
+
+  assert.deepEqual(plugin.commands, [systemctl('restart'), systemctl('restart'), systemctl('restart'), systemctl('restart')]);
+  assert.equal(filesAtRestart[0].misc.verbose, true);
+  assert.equal(filesAtRestart[1].sync.synchronize_state, false);
+  assert.equal(filesAtRestart[2].alsa_controls.line12_volume, 70);
+  assert.equal(filesAtRestart[3].alsa_controls.no_phones34, true);
+  assert.equal(volumio.toasts.length, 4);
+  for (const toast of volumio.toasts) {
+    assert.deepEqual(toast, { type: 'success', title: 'RME ADI-2 Controller', message: 'Settings saved' });
+  }
+});
+
+test('saving another section does not restart a background service that is switched off', async () => {
+  const { plugin, volumio } = await startedPlugin();
+  await plugin.applyServiceActive({ service_active: false });
+  await plugin.applyServiceSettingsGeneral({ verbose_log: true });
+  assert.deepEqual(plugin.commands, [systemctl('stop')]);
+  assert.equal(readServiceConfig(plugin).misc.verbose, true);
+  assert.deepEqual(volumio.toasts.at(-1), { type: 'success', title: 'RME ADI-2 Controller', message: 'Settings saved' });
+});
+
+test('the user is told when the background service cannot be restarted, and the settings are still stored', async () => {
+  const { plugin, volumio } = await startedPlugin();
+  plugin.commandError = new Error('exit code 1');
+  await plugin.applyServiceSettingsGeneral({ verbose_log: true });
+  assert.equal(plugin.config.get('verbose_log'), true);
+  assert.deepEqual(volumio.toasts, [
+    { type: 'error', title: 'RME ADI-2 Controller', message: 'Settings saved, but the background service could not be restarted' },
+  ]);
+  assert.equal(volumio.errors.length, 1);
+});
+
+test('the background service is not restarted when its configuration file cannot be written', async () => {
+  const { plugin } = await startedPlugin();
+  plugin.serviceConfigFilePath = path.join(plugin.serviceConfigFilePath, 'missing', 'file.json');
+  await plugin.applyServiceSettingsGeneral({ verbose_log: true });
   assert.deepEqual(plugin.commands, []);
 });
 

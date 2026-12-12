@@ -233,29 +233,35 @@ module.exports = class RmeAdi2Controller {
 
   // Stores the values of the given fields of the settings page,
   // writes the configuration file of the background service again,
+  // restarts the service so that it reads the file,
   // and tells the user how it went.
+  // The service is not restarted while it is switched off
+  // (service_active): a restart would start it.
   // A field that is not in data keeps its saved value.
   saveSettings(data, fieldIds) {
     const defer = libQ.defer();
     this.storeFieldValues(data, fieldIds);
+    const toast = (type, key) => {
+      this.commandRouter.pushToastMessage(
+        type,
+        this.strings.RAC_PLUGIN_NAME,
+        this.strings[key]
+      );
+      defer.resolve();
+    };
+    // Both writeServiceConfigFile() and controlService() log their errors.
     this.writeServiceConfigFile().then(
       () => {
-        this.commandRouter.pushToastMessage(
-          'success',
-          this.strings.RAC_PLUGIN_NAME,
-          this.strings.RAC_SETTINGS_SAVED
+        if (!this.config.get('service_active')) {
+          toast('success', 'RAC_SETTINGS_SAVED');
+          return;
+        }
+        this.controlService('restart').then(
+          () => toast('success', 'RAC_SETTINGS_SAVED'),
+          () => toast('error', 'RAC_SERVICE_NOT_RESTARTED')
         );
-        defer.resolve();
       },
-      () => {
-        // writeServiceConfigFile() has logged the error
-        this.commandRouter.pushToastMessage(
-          'error',
-          this.strings.RAC_PLUGIN_NAME,
-          this.strings.RAC_SETTINGS_NOT_APPLIED
-        );
-        defer.resolve();
-      }
+      () => toast('error', 'RAC_SETTINGS_NOT_APPLIED')
     );
     return defer.promise;
   }
@@ -290,7 +296,7 @@ module.exports = class RmeAdi2Controller {
   // //////////////////////////////////////////////////////////////////////////
 
   // Runs "systemctl <action>" on the unit of the background service, as root.
-  // The action is 'start' or 'stop'.
+  // The action is 'start', 'stop' or 'restart'.
   controlService(action) {
     const defer = libQ.defer();
     const args = ['-n', SYSTEMCTL_FILE_PATH, action, SERVICE_UNIT_NAME];

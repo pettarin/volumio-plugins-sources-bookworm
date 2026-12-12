@@ -7,6 +7,7 @@
     "RAC_SETTINGS_SAVED": "Impostazioni salvate",
     "RAC_SETTINGS_NOT_APPLIED": "Impostazioni salvate, ma non è stato possibile passarle al servizio in background",
     "RAC_SERVICE_STARTED": "Servizio in background avviato",
+    "RAC_SERVICE_NOT_RESTARTED": "Impostazioni salvate, ma non è stato possibile riavviare il servizio in background",
     "RAC_SERVICE_NOT_STARTED": "Non è stato possibile avviare il servizio in background",
     "RAC_SERVICE_STOPPED": "Servizio in background arrestato",
     "RAC_SERVICE_NOT_STOPPED": "Non è stato possibile arrestare il servizio in background",
