@@ -1,4 +1,4 @@
-# ALSA RME ADI-2 Volume Control Plugin For Volumio
+# RME ADI-2 Controller Plugin For Volumio
 
 This Volumio plugin installs
 the background service `rme-adi2-controller`
@@ -124,7 +124,8 @@ to control the volume appeared in the bottom right corner.
 
 ## Plugin Settings
 
-The Plugin Settings page for this plugin is divided into four sections.
+The Plugin Settings page for this plugin is divided into several sections,
+each described in its own subsection below.
 
 ### Background Service
 
@@ -336,6 +337,12 @@ After changing the value of one or more of the controls in these sections
 the button "Apply" must be clicked
 for the changes to take effect.
 This will also cause a restart of the background service.
+
+### Help
+
+![Plugin Settings Help](imgs/plugin_settings_help.png)
+
+This section contains buttons that open support resources for this plugin.
 
 
 ## Support
