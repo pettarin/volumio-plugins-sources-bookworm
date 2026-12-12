@@ -1,12 +1,12 @@
 {
     "page": {
-        "label": "TRANSLATE.ARAVC_PAGE_LABEL_CONFIGURATION"
+        "label": "TRANSLATE.RAC_PAGE_LABEL_CONFIGURATION"
     },
     "sections": [
         {
             "id": "section_general",
             "element": "section",
-            "label": "TRANSLATE.ARAVC_SECTION_LABEL_BACKGROUND_SERVICE",
+            "label": "TRANSLATE.RAC_SECTION_LABEL_BACKGROUND_SERVICE",
             "icon": "fa-desktop",
             "onSave": {
                 "type": "controller",
@@ -14,7 +14,7 @@
                 "method": "applyServiceActive"
             },
             "saveButton": {
-                "label": "TRANSLATE.ARAVC_APPLY",
+                "label": "TRANSLATE.RAC_APPLY",
                 "data": [
                     "service_active"
                 ]
@@ -23,8 +23,8 @@
                 {
                     "id": "service_active",
                     "element": "switch",
-                    "doc": "TRANSLATE.ARAVC_SWITCH_DOC_SERVICE_ACTIVE",
-                    "label": "TRANSLATE.ARAVC_SWITCH_LABEL_SERVICE_ACTIVE",
+                    "doc": "TRANSLATE.RAC_SWITCH_DOC_SERVICE_ACTIVE",
+                    "label": "TRANSLATE.RAC_SWITCH_LABEL_SERVICE_ACTIVE",
                     "value": true
                 }
             ]
@@ -32,7 +32,7 @@
         {
             "id": "section_service",
             "element": "section",
-            "label": "TRANSLATE.ARAVC_SECTION_LABEL_GENERAL",
+            "label": "TRANSLATE.RAC_SECTION_LABEL_GENERAL",
             "icon": "fa-gear",
             "onSave": {
                 "type": "controller",
@@ -40,7 +40,7 @@
                 "method": "applyServiceSettingsGeneral"
             },
             "saveButton": {
-                "label": "TRANSLATE.ARAVC_APPLY",
+                "label": "TRANSLATE.RAC_APPLY",
                 "data": [
                     "device_name",
                     "card_number",
@@ -52,8 +52,8 @@
                 {
                     "id": "device_name",
                     "element": "select",
-                    "doc": "TRANSLATE.ARAVC_SELECT_DOC_DEVICE_NAME",
-                    "label": "TRANSLATE.ARAVC_SELECT_LABEL_DEVICE_NAME",
+                    "doc": "TRANSLATE.RAC_SELECT_DOC_DEVICE_NAME",
+                    "label": "TRANSLATE.RAC_SELECT_LABEL_DEVICE_NAME",
                     "options": [
                         { "value": "autodetect",  "label": "autodetect" },
                         { "value": "ADI-2 DAC",   "label": "ADI-2 DAC" },
@@ -68,8 +68,8 @@
                 {
                     "id": "card_number",
                     "element": "select",
-                    "doc": "TRANSLATE.ARAVC_SELECT_DOC_CARD_NUMBER",
-                    "label": "TRANSLATE.ARAVC_SELECT_LABEL_CARD_NUMBER",
+                    "doc": "TRANSLATE.RAC_SELECT_DOC_CARD_NUMBER",
+                    "label": "TRANSLATE.RAC_SELECT_LABEL_CARD_NUMBER",
                     "options": [
                         { "value": "autodetect", "label": "autodetect" },
                         { "value": "0",          "label": "0" },
@@ -91,15 +91,15 @@
                 {
                     "id": "lock_card",
                     "element": "switch",
-                    "doc": "TRANSLATE.ARAVC_SWITCH_DOC_LOCK_CARD",
-                    "label": "TRANSLATE.ARAVC_SWITCH_LABEL_LOCK_CARD",
+                    "doc": "TRANSLATE.RAC_SWITCH_DOC_LOCK_CARD",
+                    "label": "TRANSLATE.RAC_SWITCH_LABEL_LOCK_CARD",
                     "value": true
                 },
                 {
                     "id": "verbose_log",
                     "element": "switch",
-                    "doc": "TRANSLATE.ARAVC_SWITCH_DOC_VERBOSE_LOG",
-                    "label": "TRANSLATE.ARAVC_SWITCH_LABEL_VERBOSE_LOG",
+                    "doc": "TRANSLATE.RAC_SWITCH_DOC_VERBOSE_LOG",
+                    "label": "TRANSLATE.RAC_SWITCH_LABEL_VERBOSE_LOG",
                     "value": false
                 }
             ]
@@ -107,7 +107,7 @@
         {
             "id": "section_state_synchronization",
             "element": "section",
-            "label": "TRANSLATE.ARAVC_SECTION_LABEL_STATE_SYNCHRONIZATION",
+            "label": "TRANSLATE.RAC_SECTION_LABEL_STATE_SYNCHRONIZATION",
             "icon": "fa-gear",
             "onSave": {
                 "type": "controller",
@@ -115,7 +115,7 @@
                 "method": "applyServiceSettingsStateSynchronization"
             },
             "saveButton": {
-                "label": "TRANSLATE.ARAVC_APPLY",
+                "label": "TRANSLATE.RAC_APPLY",
                 "data": [
                     "synchronize_state",
                     "initialize_state_from_device",
@@ -127,29 +127,29 @@
                 {
                     "id": "synchronize_state",
                     "element": "switch",
-                    "doc": "TRANSLATE.ARAVC_SWITCH_DOC_SYNCHRONIZE_STATE",
-                    "label": "TRANSLATE.ARAVC_SWITCH_LABEL_SYNCHRONIZE_STATE",
+                    "doc": "TRANSLATE.RAC_SWITCH_DOC_SYNCHRONIZE_STATE",
+                    "label": "TRANSLATE.RAC_SWITCH_LABEL_SYNCHRONIZE_STATE",
                     "value": true
                 },
                 {
                     "id": "initialize_state_from_device",
                     "element": "switch",
-                    "doc": "TRANSLATE.ARAVC_SWITCH_DOC_INITIALIZE_STATE_FROM_DEVICE",
-                    "label": "TRANSLATE.ARAVC_SWITCH_LABEL_INITIALIZE_STATE_FROM_DEVICE",
+                    "doc": "TRANSLATE.RAC_SWITCH_DOC_INITIALIZE_STATE_FROM_DEVICE",
+                    "label": "TRANSLATE.RAC_SWITCH_LABEL_INITIALIZE_STATE_FROM_DEVICE",
                     "value": true
                 },
                 {
                     "id": "bound_device_volume",
                     "element": "switch",
-                    "doc": "TRANSLATE.ARAVC_SWITCH_DOC_BOUND_DEVICE_VOLUME",
-                    "label": "TRANSLATE.ARAVC_SWITCH_LABEL_BOUND_DEVICE_VOLUME",
+                    "doc": "TRANSLATE.RAC_SWITCH_DOC_BOUND_DEVICE_VOLUME",
+                    "label": "TRANSLATE.RAC_SWITCH_LABEL_BOUND_DEVICE_VOLUME",
                     "value": true
                 },
                 {
                     "id": "enforce_alsa_volume",
                     "element": "switch",
-                    "doc": "TRANSLATE.ARAVC_SWITCH_DOC_ENFORCE_ALSA_VOLUME",
-                    "label": "TRANSLATE.ARAVC_SWITCH_LABEL_ENFORCE_ALSA_VOLUME",
+                    "doc": "TRANSLATE.RAC_SWITCH_DOC_ENFORCE_ALSA_VOLUME",
+                    "label": "TRANSLATE.RAC_SWITCH_LABEL_ENFORCE_ALSA_VOLUME",
                     "value": true
                 }
             ]
@@ -157,7 +157,7 @@
         {
             "id": "section_line12",
             "element": "section",
-            "label": "TRANSLATE.ARAVC_SECTION_LABEL_LINE12",
+            "label": "TRANSLATE.RAC_SECTION_LABEL_LINE12",
             "icon": "fa-music",
             "onSave": {
                 "type": "controller",
@@ -165,7 +165,7 @@
                 "method": "applyServiceSettingsLine12"
             },
             "saveButton": {
-                "label": "TRANSLATE.ARAVC_APPLY",
+                "label": "TRANSLATE.RAC_APPLY",
                 "data": [
                     "line12_active",
                     "line12_min_db",
@@ -177,15 +177,15 @@
                 {
                     "id": "line12_active",
                     "element": "switch",
-                    "doc": "TRANSLATE.ARAVC_SWITCH_DOC_LINE12_ACTIVE",
-                    "label": "TRANSLATE.ARAVC_SWITCH_LABEL_LINE12_ACTIVE",
+                    "doc": "TRANSLATE.RAC_SWITCH_DOC_LINE12_ACTIVE",
+                    "label": "TRANSLATE.RAC_SWITCH_LABEL_LINE12_ACTIVE",
                     "value": true
                 },
                 {
                     "id": "line12_min_db",
                     "element": "select",
-                    "doc": "TRANSLATE.ARAVC_SELECT_DOC_LINE12_MIN_DB",
-                    "label": "TRANSLATE.ARAVC_SELECT_LABEL_LINE12_MIN_DB",
+                    "doc": "TRANSLATE.RAC_SELECT_DOC_LINE12_MIN_DB",
+                    "label": "TRANSLATE.RAC_SELECT_LABEL_LINE12_MIN_DB",
                     "options": [
                         { "value": "-93.8", "label": "-93.8" },
                         { "value": "-90.0", "label": "-90.0" },
@@ -212,8 +212,8 @@
                 {
                     "id": "line12_max_db",
                     "element": "select",
-                    "doc": "TRANSLATE.ARAVC_SELECT_DOC_LINE12_MAX_DB",
-                    "label": "TRANSLATE.ARAVC_SELECT_LABEL_LINE12_MAX_DB",
+                    "doc": "TRANSLATE.RAC_SELECT_DOC_LINE12_MAX_DB",
+                    "label": "TRANSLATE.RAC_SELECT_LABEL_LINE12_MAX_DB",
                     "options": [
                         { "value": "-93.8", "label": "-93.8" },
                         { "value": "-90.0", "label": "-90.0" },
@@ -240,8 +240,8 @@
                 {
                     "id": "line12_volume",
                     "element": "select",
-                    "doc": "TRANSLATE.ARAVC_SELECT_DOC_LINE12_VOLUME",
-                    "label": "TRANSLATE.ARAVC_SELECT_LABEL_LINE12_VOLUME",
+                    "doc": "TRANSLATE.RAC_SELECT_DOC_LINE12_VOLUME",
+                    "label": "TRANSLATE.RAC_SELECT_LABEL_LINE12_VOLUME",
                     "options": [
                         { "value": "0",   "label": "0"   },
                         { "value": "10",  "label": "10"  },
@@ -269,7 +269,7 @@
         {
             "id": "section_phones34",
             "element": "section",
-            "label": "TRANSLATE.ARAVC_SECTION_LABEL_PHONES34",
+            "label": "TRANSLATE.RAC_SECTION_LABEL_PHONES34",
             "icon": "fa-headphones",
             "onSave": {
                 "type": "controller",
@@ -277,7 +277,7 @@
                 "method": "applyServiceSettingsPhones34"
             },
             "saveButton": {
-                "label": "TRANSLATE.ARAVC_APPLY",
+                "label": "TRANSLATE.RAC_APPLY",
                 "data": [
                     "phones34_active",
                     "phones34_min_db",
@@ -289,15 +289,15 @@
                 {
                     "id": "phones34_active",
                     "element": "switch",
-                    "doc": "TRANSLATE.ARAVC_SWITCH_DOC_PHONES34_ACTIVE",
-                    "label": "TRANSLATE.ARAVC_SWITCH_LABEL_PHONES34_ACTIVE",
+                    "doc": "TRANSLATE.RAC_SWITCH_DOC_PHONES34_ACTIVE",
+                    "label": "TRANSLATE.RAC_SWITCH_LABEL_PHONES34_ACTIVE",
                     "value": true
                 },
                 {
                     "id": "phones34_min_db",
                     "element": "select",
-                    "doc": "TRANSLATE.ARAVC_SELECT_DOC_PHONES34_MIN_DB",
-                    "label": "TRANSLATE.ARAVC_SELECT_LABEL_PHONES34_MIN_DB",
+                    "doc": "TRANSLATE.RAC_SELECT_DOC_PHONES34_MIN_DB",
+                    "label": "TRANSLATE.RAC_SELECT_LABEL_PHONES34_MIN_DB",
                     "options": [
                         { "value": "-93.8", "label": "-93.8" },
                         { "value": "-90.0", "label": "-90.0" },
@@ -324,8 +324,8 @@
                 {
                     "id": "phones34_max_db",
                     "element": "select",
-                    "doc": "TRANSLATE.ARAVC_SELECT_DOC_PHONES34_MAX_DB",
-                    "label": "TRANSLATE.ARAVC_SELECT_LABEL_PHONES34_MAX_DB",
+                    "doc": "TRANSLATE.RAC_SELECT_DOC_PHONES34_MAX_DB",
+                    "label": "TRANSLATE.RAC_SELECT_LABEL_PHONES34_MAX_DB",
                     "options": [
                         { "value": "-93.8", "label": "-93.8" },
                         { "value": "-90.0", "label": "-90.0" },
@@ -352,8 +352,8 @@
                 {
                     "id": "phones34_volume",
                     "element": "select",
-                    "doc": "TRANSLATE.ARAVC_SELECT_DOC_PHONES34_VOLUME",
-                    "label": "TRANSLATE.ARAVC_SELECT_LABEL_PHONES34_VOLUME",
+                    "doc": "TRANSLATE.RAC_SELECT_DOC_PHONES34_VOLUME",
+                    "label": "TRANSLATE.RAC_SELECT_LABEL_PHONES34_VOLUME",
                     "options": [
                         { "value": "0",   "label": "0"   },
                         { "value": "10",  "label": "10"  },
