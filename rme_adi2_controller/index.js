@@ -65,9 +65,36 @@ module.exports = class RmeAdi2Controller {
           this.getFilePath('i18n/strings_en.json'),
           this.getFilePath('UIConfig.json')
       ).then((uiconf) => {
-        uiconf.sections[0].content[0].value = this.config.get('greeting');
+        for (const section of uiconf.sections) {
+          for (const field of section.content) {
+            this.fillInSavedValue(field);
+          }
+        }
         return uiconf;
       });
+  }
+
+  // Sets the value of a field of the settings page to the saved one.
+  // The id of a field is the key of its setting in config.json;
+  // a field without a saved setting keeps the value in UIConfig.json.
+  fillInSavedValue(field) {
+    if (!this.config.has(field.id)) {
+      return;
+    }
+    const saved = this.config.get(field.id);
+    if (field.element === 'switch') {
+      field.value = Boolean(saved);
+    } else if (field.element === 'select') {
+      // A select shows a { value, label } pair: the option saved,
+      // or the saved value itself when no option matches it.
+      const value = String(saved);
+      const option = (field.options || []).find((o) => o.value === value);
+      field.value = option
+        ? { value: option.value, label: option.label }
+        : { value, label: value };
+    } else {
+      field.value = saved;
+    }
   }
 
   // The plugin's own strings in the user's language,
