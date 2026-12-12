@@ -14,6 +14,10 @@ const VConf = (() => {
   }
 })();
 
+// The configuration file the background service reads at start
+// (the -c option in its systemd unit).
+const SERVICE_CONFIG_FILE_PATH = '/tmp/rme_adi2_controller.config.json';
+
 // Volumio creates one instance with `new` and calls the methods below.
 // Every method Volumio calls returns a kew promise (libQ): Volumio rejects
 // async functions and native Promises ("does not return adequate promise").
@@ -22,6 +26,7 @@ module.exports = class RmeAdi2Controller {
     this.context = context;
     this.commandRouter = context.coreCommand;
     this.logger = context.logger;
+    this.serviceConfigFilePath = SERVICE_CONFIG_FILE_PATH;
   }
 
   // Volumio copies these files to /data/configuration/<type>/<id>/
@@ -45,7 +50,7 @@ module.exports = class RmeAdi2Controller {
     this.strings = this.loadStrings();
     // TODO this.logger.info(`rme_adi2_controller: ${this.config.get('greeting')}`);
     this.logger.info('rme_adi2_controller: onStart');
-    return libQ.resolve();
+    return this.writeServiceConfigFile();
   }
 
   onStop() {
@@ -101,6 +106,32 @@ module.exports = class RmeAdi2Controller {
 
   getFilePath(name) {
     return path.join(__dirname, name);
+  }
+
+  // Writes the configuration file of the background service.
+  // TODO dump the plugin configuration instead of an empty dictionary.
+  writeServiceConfigFile() {
+    const defer = libQ.defer();
+    const serviceConfig = {};
+    fs.writeFile(
+      this.serviceConfigFilePath,
+      `${JSON.stringify(serviceConfig, null, 2)}\n`,
+      'utf8',
+      (error) => {
+        if (error) {
+          this.logger.error(
+            `rme_adi2_controller: cannot write ${this.serviceConfigFilePath}: ${error.message}`
+          );
+          defer.reject(error);
+          return;
+        }
+        this.logger.info(
+          `rme_adi2_controller: written ${this.serviceConfigFilePath}`
+        );
+        defer.resolve();
+      }
+    );
+    return defer.promise;
   }
 
   applyServiceActive(data) {
